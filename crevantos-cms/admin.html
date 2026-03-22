@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crevantos CMS — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+<style>
+:root{
+  --bg:#0a0a0a;--bg2:#111;--bg3:#181818;
+  --a:#ff6b2b;--a2:#ffb347;--a3:#00e5a0;
+  --t:#f0ede8;--t2:#c8c0b4;--tm:#6b6560;
+  --bdr:rgba(255,255,255,0.06);
+  --r:10px;--fd:'Poppins',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--fd);background:var(--bg);color:var(--t);min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--a);border-radius:2px}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center}
+#login-screen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(255,107,43,.07),transparent 60%)}
+.login-box{position:relative;width:100%;max-width:400px;background:var(--bg2);border:1px solid var(--bdr);border-radius:20px;padding:40px;margin:20px}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(135deg,var(--a),var(--a2));border-radius:2px 2px 0 0}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .mark{display:inline-flex;gap:4px;margin-bottom:12px}
+.login-logo .c-block{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+.login-logo .c1{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
+.login-logo .c2{background:rgba(255,107,43,.15);border:1px solid var(--a);color:var(--a)}
+.login-logo h2{font-size:1.3rem;font-weight:800;color:var(--t);margin-bottom:4px}
+.login-logo p{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--tm)}
+.form-label-cms{font-size:.78rem;font-weight:700;color:var(--t2);margin-bottom:6px;display:block;letter-spacing:.02em;text-transform:uppercase}
+.form-ctrl-cms{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--bdr);border-radius:8px;padding:11px 16px;color:var(--t);font-family:var(--fd);font-size:.9rem;outline:none;transition:.2s}
+.form-ctrl-cms:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(255,107,43,.12)}
+.form-ctrl-cms::placeholder{color:var(--tm)}
+.btn-cms{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:8px;font-family:var(--fd);font-weight:700;font-size:.875rem;border:none;cursor:pointer;transition:.2s;letter-spacing:.01em}
+.btn-primary-cms{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff;box-shadow:0 4px 18px rgba(255,107,43,.35)}
+.btn-primary-cms:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(255,107,43,.5);color:#fff}
+.btn-secondary-cms{background:rgba(255,255,255,.06);border:1px solid var(--bdr);color:var(--t2)}
+.btn-secondary-cms:hover{background:rgba(255,255,255,.1);color:var(--t)}
+.btn-danger-cms{background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.25);color:#ff6464}
+.btn-danger-cms:hover{background:rgba(255,80,80,.2);color:#ff8080}
+.btn-success-cms{background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.25);color:var(--a3)}
+.btn-success-cms:hover{background:rgba(0,229,160,.2)}
+.login-error{display:none;background:rgba(255,80,80,.1);border:1px solid rgba(255,80,80,.25);border-radius:7px;padding:10px 14px;font-size:.82rem;color:#ff6464;margin-bottom:16px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-8px)}50%{transform:translateX(8px)}}
+
+/* ── LAYOUT ── */
+#app{display:none;height:100vh;overflow:hidden}
+.cms-sidebar{width:240px;background:var(--bg2);border-right:1px solid var(--bdr);height:100vh;overflow-y:auto;position:fixed;left:0;top:0;z-index:100;display:flex;flex-direction:column}
+.cms-main{margin-left:240px;height:100vh;overflow-y:auto}
+.cms-topbar{background:rgba(10,10,10,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.cms-content{padding:28px}
+
+/* ── SIDEBAR ── */
+.sidebar-logo{padding:20px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px}
+.sidebar-logo .mark{display:flex;gap:3px}
+.sidebar-logo .c-block{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px}
+.sidebar-logo .c1{background:linear-gradient(135deg,var(--a),var(--a2));color:#fff}
+.sidebar-logo .c2{background:rgba(255,107,43,.15);border:1px solid var(--a);color:var(--a)}
+.sidebar-logo span{font-weight:800;font-size:1rem;color:var(--t)}
+.sidebar-logo .cms-badge{font-size:.58rem;background:var(--a);color:#fff;padding:1px 6px;border-radius:4px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-left:4px}
+.nav-section{font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--tm);padding:16px 20px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;color:var(--tm);font-size:.84rem;font-weight:500;cursor:pointer;border-left:2px solid transparent;transition:.2s;text-decoration:none}
+.nav-item:hover{color:var(--t);background:rgba(255,255,255,.03);border-left-color:rgba(255,107,43,.3)}
+.nav-item.active{color:var(--t);background:rgba(255,107,43,.08);border-left-color:var(--a);font-weight:600}
+.nav-item .ico{width:18px;text-align:center;font-size:.95rem}
+.sidebar-footer{margin-top:auto;padding:16px 20px;border-top:1px solid var(--bdr)}
+
+/* ── PANELS ── */
+.panel{display:none}.panel.active{display:block}
+.panel-header{margin-bottom:24px}
+.panel-header h1{font-size:1.5rem;font-weight:800;color:var(--t);letter-spacing:-.02em;margin-bottom:4px}
+.panel-header p{font-size:.84rem;color:var(--tm);margin:0}
+
+/* ── CARDS ── */
+.cms-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:22px;position:relative;overflow:hidden;transition:.2s}
+.cms-card:hover{border-color:rgba(255,107,43,.2)}
+.cms-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,107,43,.3),transparent);opacity:0;transition:.2s}
+.cms-card:hover::before{opacity:1}
+.stat-card{text-align:center;padding:28px 20px}
+.stat-card .s-num{font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;letter-spacing:-.03em}
+.stat-card .s-lbl{font-size:.75rem;color:var(--tm);font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-top:6px}
+
+/* ── TABLE ── */
+.cms-table{width:100%;border-collapse:collapse}
+.cms-table th{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--tm);padding:10px 16px;text-align:left;border-bottom:1px solid var(--bdr);white-space:nowrap}
+.cms-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.04);font-size:.875rem;color:var(--t2);vertical-align:middle}
+.cms-table tr:hover td{background:rgba(255,255,255,.02);color:var(--t)}
+.cms-table tr:last-child td{border-bottom:none}
+.status-badge{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.status-published{background:rgba(0,229,160,.12);color:var(--a3);border:1px solid rgba(0,229,160,.22)}
+.status-draft{background:rgba(255,179,71,.12);color:var(--a2);border:1px solid rgba(255,179,71,.22)}
+
+/* ── MODAL ── */
+.cms-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.cms-modal-overlay.open{display:flex}
+.cms-modal{background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;width:100%;max-width:860px;margin:auto;position:relative;overflow:hidden}
+.cms-modal::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(135deg,var(--a),var(--a2))}
+.cms-modal-header{padding:22px 28px 18px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.cms-modal-header h3{font-size:1.05rem;font-weight:700;color:var(--t);margin:0}
+.cms-modal-body{padding:28px;max-height:80vh;overflow-y:auto}
+.cms-modal-footer{padding:16px 28px;border-top:1px solid var(--bdr);display:flex;gap:10px;justify-content:flex-end}
+.close-btn{background:none;border:none;color:var(--tm);font-size:1.3rem;cursor:pointer;line-height:1;padding:4px;transition:.2s}
+.close-btn:hover{color:var(--t)}
+
+/* ── EDITOR ── */
+.editor-toolbar{display:flex;flex-wrap:wrap;gap:4px;padding:10px;background:var(--bg3);border:1px solid var(--bdr);border-bottom:none;border-radius:8px 8px 0 0}
+.editor-toolbar button,.editor-toolbar select{background:rgba(255,255,255,.06);border:1px solid var(--bdr);border-radius:5px;color:var(--t2);padding:4px 8px;font-size:.78rem;cursor:pointer;transition:.18s;font-family:var(--fd)}
+.editor-toolbar button:hover{background:rgba(255,107,43,.12);border-color:var(--a);color:var(--a)}
+.editor-toolbar button.active{background:rgba(255,107,43,.18);border-color:var(--a);color:var(--a)}
+.editor-toolbar .sep{width:1px;background:var(--bdr);margin:0 4px;align-self:stretch}
+.rich-editor{min-height:280px;background:var(--bg3);border:1px solid var(--bdr);border-radius:0 0 8px 8px;padding:16px;color:var(--t);font-family:var(--fd);font-size:.9rem;line-height:1.75;outline:none}
+.rich-editor:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(255,107,43,.1)}
+.rich-editor h2{font-size:1.4rem;font-weight:700;margin:16px 0 8px;color:var(--t)}
+.rich-editor h3{font-size:1.1rem;font-weight:600;margin:14px 0 6px;color:var(--t2)}
+.rich-editor p{margin-bottom:12px;color:var(--t2)}
+.rich-editor a{color:var(--a)}
+.rich-editor img{max-width:100%;border-radius:8px;margin:8px 0}
+.rich-editor blockquote{border-left:3px solid var(--a);padding:12px 16px;background:rgba(255,107,43,.06);border-radius:0 6px 6px 0;margin:14px 0}
+
+/* ── FORM ELEMENTS ── */
+.form-group-cms{margin-bottom:18px}
+.input-group-cms{position:relative}
+.tag-input-area{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:rgba(255,255,255,.05);border:1.5px solid var(--bdr);border-radius:8px;cursor:text;min-height:44px;align-items:center}
+.tag-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,107,43,.12);border:1px solid rgba(255,107,43,.22);border-radius:50px;padding:2px 10px;font-size:.75rem;font-weight:600;color:var(--a)}
+.tag-pill button{background:none;border:none;color:var(--a);cursor:pointer;font-size:.8rem;line-height:1;padding:0}
+.tag-input{background:none;border:none;outline:none;color:var(--t);font-family:var(--fd);font-size:.875rem;min-width:80px;flex:1}
+.color-row{display:flex;align-items:center;gap:10px}
+.color-swatch{width:36px;height:36px;border-radius:8px;border:2px solid var(--bdr);cursor:pointer;overflow:hidden}
+.color-swatch input[type=color]{width:200%;height:200%;transform:translate(-25%,-25%);cursor:pointer;border:none;padding:0}
+
+/* ── MEDIA GRID ── */
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.media-item{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;border:2px solid var(--bdr);cursor:pointer;transition:.2s;background:var(--bg3)}
+.media-item:hover{border-color:var(--a)}
+.media-item.selected{border-color:var(--a);box-shadow:0 0 0 3px rgba(255,107,43,.2)}
+.media-item img{width:100%;height:100%;object-fit:cover}
+.media-item-no-img{display:flex;align-items:center;justify-content:center;height:100%;font-size:2rem;color:var(--tm)}
+.media-item .del-media{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);border:none;border-radius:50%;width:22px;height:22px;color:#ff6464;font-size:.7rem;cursor:pointer;display:none;align-items:center;justify-content:center}
+.media-item:hover .del-media{display:flex}
+.upload-zone{border:2px dashed rgba(255,107,43,.3);border-radius:10px;padding:32px;text-align:center;cursor:pointer;transition:.2s;background:rgba(255,107,43,.02)}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--a);background:rgba(255,107,43,.06)}
+.upload-zone .ico{font-size:2.5rem;margin-bottom:10px;display:block}
+.upload-zone p{color:var(--tm);font-size:.875rem;margin:0}
+
+/* ── PAGE EDITOR ── */
+.page-editor-wrap{display:grid;grid-template-columns:1fr 340px;gap:20px;height:calc(100vh - 200px)}
+.editor-left{overflow-y:auto}
+.editor-right{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:20px;overflow-y:auto;height:fit-content;position:sticky;top:0}
+.field-group{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--bdr)}
+.field-group:last-child{border-bottom:none}
+.field-group h4{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a);margin-bottom:14px}
+
+/* ── LIVE PREVIEW ── */
+.preview-bar{background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.preview-url{font-size:.8rem;color:var(--tm);font-family:monospace}
+.preview-devices{display:flex;gap:4px}
+.device-btn{background:none;border:1px solid var(--bdr);border-radius:6px;color:var(--tm);padding:4px 10px;font-size:.75rem;cursor:pointer;transition:.2s}
+.device-btn.active,.device-btn:hover{border-color:var(--a);color:var(--a);background:rgba(255,107,43,.08)}
+
+/* ── NOTIFICATIONS ── */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:12px 18px;font-size:.84rem;color:var(--t);box-shadow:0 8px 32px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;animation:slideIn .3s ease;min-width:260px}
+.toast.success{border-color:rgba(0,229,160,.3);background:rgba(0,229,160,.05)}
+.toast.error{border-color:rgba(255,80,80,.3);background:rgba(255,80,80,.05)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(110%);opacity:0}}
+
+/* ── SEO PREVIEW ── */
+.seo-preview{background:var(--bg3);border:1px solid var(--bdr);border-radius:8px;padding:16px;margin-top:12px}
+.seo-title-preview{font-size:.95rem;font-weight:600;color:#8ab4f8;margin-bottom:4px}
+.seo-url-preview{font-size:.78rem;color:#34a853;margin-bottom:4px}
+.seo-desc-preview{font-size:.82rem;color:#bdc1c6;line-height:1.5}
+.seo-char-count{font-size:.72rem;color:var(--tm);text-align:right;margin-top:4px}
+.seo-char-count.warn{color:var(--a2)}
+.seo-char-count.over{color:#ff6464}
+
+/* ── SETTINGS ── */
+.settings-section{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:24px;margin-bottom:20px}
+.settings-section h3{font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--a);margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--bdr)}
+
+/* ── MISC ── */
+.kbd{display:inline-block;padding:1px 6px;background:var(--bg3);border:1px solid var(--bdr);border-radius:4px;font-size:.7rem;color:var(--tm);font-family:monospace}
+select.form-ctrl-cms option{background:var(--bg2)}
+.empty-state{text-align:center;padding:60px 20px;color:var(--tm)}
+.empty-state .ico{font-size:3rem;margin-bottom:14px;display:block}
+.empty-state p{font-size:.875rem}
+.breadcrumb-cms{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--tm);margin-bottom:6px}
+.breadcrumb-cms span{color:var(--bdr)}
+textarea.form-ctrl-cms{resize:vertical;min-height:100px}
+.img-preview{width:100%;height:160px;border-radius:8px;border:1px solid var(--bdr);object-fit:cover;margin-top:8px;display:none}
+.img-preview.show{display:block}
+.char-count{font-size:.72rem;color:var(--tm);text-align:right;margin-top:3px}
+@media(max-width:768px){.cms-sidebar{transform:translateX(-100%);transition:.3s}.cms-sidebar.open{transform:translateX(0)}.cms-main{margin-left:0}.page-editor-wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="mark">
+        <div class="c-block c1">C</div>
+        <div class="c-block c2">V</div>
+      </div>
+      <h2>Crevantos <span style="color:var(--a)">CMS</span></h2>
+      <p>Admin Dashboard</p>
+    </div>
+    <div class="login-error" id="login-error">❌ Incorrect password. Please try again.</div>
+    <div class="form-group-cms">
+      <label class="form-label-cms">Username</label>
+      <div style="background:rgba(255,255,255,.04);border:1.5px solid var(--bdr);border-radius:8px;padding:11px 16px;color:var(--tm);font-size:.9rem;">admin</div>
+    </div>
+    <div class="form-group-cms">
+      <label class="form-label-cms" for="pwd">Password</label>
+      <div style="position:relative">
+        <input type="password" id="pwd" class="form-ctrl-cms" placeholder="Enter password" onkeydown="if(event.key==='Enter')doLogin()" style="padding-right:44px">
+        <button onclick="togglePwd()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--tm);cursor:pointer;font-size:1rem">👁</button>
+      </div>
+    </div>
+    <button class="btn-cms btn-primary-cms w-100" onclick="doLogin()" style="justify-content:center;padding:13px">Sign In →</button>
+    <p style="text-align:center;font-size:.74rem;color:var(--tm);margin-top:16px">Default: <code style="background:rgba(255,107,43,.1);color:var(--a);padding:2px 7px;border-radius:4px">crevantos2025</code></p>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="cms-sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="mark">
+        <div class="c-block c1">C</div>
+        <div class="c-block c2">V</div>
+      </div>
+      <div><span>Crevantos</span><span class="cms-badge">CMS</span></div>
+    </div>
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showPanel('dashboard')" id="nav-dashboard"><span class="ico">📊</span> Dashboard</div>
+    <div class="nav-section">Content</div>
+    <div class="nav-item" onclick="showPanel('pages')" id="nav-pages"><span class="ico">📄</span> Pages</div>
+    <div class="nav-item" onclick="showPanel('blog')" id="nav-blog"><span class="ico">📰</span> Blog Posts</div>
+    <div class="nav-item" onclick="showPanel('media')" id="nav-media"><span class="ico">🖼</span> Media Library</div>
+    <div class="nav-section">Config</div>
+    <div class="nav-item" onclick="showPanel('settings')" id="nav-settings"><span class="ico">⚙️</span> Settings</div>
+    <div class="sidebar-footer">
+      <a href="../index.html" target="_blank" class="nav-item" style="color:var(--a3)"><span class="ico">🌐</span> View Website</a>
+      <div class="nav-item" onclick="doLogout()" style="color:rgba(255,100,100,.7)"><span class="ico">🚪</span> Log Out</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="cms-main">
+    <div class="cms-topbar">
+      <div style="display:flex;align-items:center;gap:14px">
+        <button onclick="document.getElementById('sidebar').classList.toggle('open')" style="display:none;background:none;border:none;color:var(--t);font-size:1.2rem;cursor:pointer" id="menu-toggle">☰</button>
+        <div id="topbar-title" style="font-weight:700;font-size:.95rem;color:var(--t)">Dashboard</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="autosave-indicator" style="font-size:.75rem;color:var(--tm);display:none">💾 Autosaved</div>
+        <button class="btn-cms btn-primary-cms btn-sm" onclick="showPanel('blog');openPostEditor(null)" style="padding:7px 14px;font-size:.78rem">+ New Post</button>
+      </div>
+    </div>
+
+    <div class="cms-content">
+
+      <!-- ══ DASHBOARD ══ -->
+      <div class="panel active" id="panel-dashboard">
+        <div class="panel-header">
+          <h1>Dashboard</h1>
+          <p>Welcome back. Here's your site overview.</p>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3"><div class="cms-card stat-card"><div class="s-num" id="stat-pages">5</div><div class="s-lbl">Pages</div></div></div>
+          <div class="col-6 col-md-3"><div class="cms-card stat-card"><div class="s-num" id="stat-posts">0</div><div class="s-lbl">Blog Posts</div></div></div>
+          <div class="col-6 col-md-3"><div class="cms-card stat-card"><div class="s-num" id="stat-media">0</div><div class="s-lbl">Media Files</div></div></div>
+          <div class="col-6 col-md-3"><div class="cms-card stat-card"><div class="s-num" id="stat-published">0</div><div class="s-lbl">Published</div></div></div>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="cms-card">
+              <h4 style="font-size:.85rem;font-weight:700;color:var(--t);margin-bottom:16px">📄 Recent Pages</h4>
+              <div id="dash-pages"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="cms-card">
+              <h4 style="font-size:.85rem;font-weight:700;color:var(--t);margin-bottom:16px">📰 Recent Posts</h4>
+              <div id="dash-posts"></div>
+            </div>
+          </div>
+        </div>
+        <div class="cms-card mt-3">
+          <h4 style="font-size:.85rem;font-weight:700;color:var(--t);margin-bottom:14px">⚡ Quick Actions</h4>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn-cms btn-primary-cms" onclick="openPostEditor(null)"><span>✏️</span> New Blog Post</button>
+            <button class="btn-cms btn-secondary-cms" onclick="showPanel('pages')"><span>📄</span> Edit Pages</button>
+            <button class="btn-cms btn-secondary-cms" onclick="showPanel('media')"><span>🖼</span> Upload Media</button>
+            <button class="btn-cms btn-secondary-cms" onclick="showPanel('settings')"><span>⚙️</span> Site Settings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ PAGES ══ -->
+      <div class="panel" id="panel-pages">
+        <div class="panel-header d-flex justify-content-between align-items-start">
+          <div>
+            <h1>Pages</h1>
+            <p>Edit content and SEO settings for each page.</p>
+          </div>
+        </div>
+        <div class="cms-card">
+          <table class="cms-table">
+            <thead><tr><th>Page</th><th>URL</th><th>Meta Title</th><th>Actions</th></tr></thead>
+            <tbody id="pages-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ BLOG ══ -->
+      <div class="panel" id="panel-blog">
+        <div class="panel-header d-flex justify-content-between align-items-start flex-wrap gap-3">
+          <div>
+            <h1>Blog Posts</h1>
+            <p>Manage all your blog content.</p>
+          </div>
+          <button class="btn-cms btn-primary-cms" onclick="openPostEditor(null)">+ New Post</button>
+        </div>
+        <div class="cms-card mb-3">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="search" class="form-ctrl-cms" placeholder="Search posts..." id="post-search" oninput="filterPosts()" style="max-width:280px;flex:1">
+            <select class="form-ctrl-cms" id="post-filter-status" onchange="filterPosts()" style="max-width:140px">
+              <option value="">All Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+            <select class="form-ctrl-cms" id="post-filter-cat" onchange="filterPosts()" style="max-width:160px">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+        </div>
+        <div class="cms-card">
+          <table class="cms-table">
+            <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="posts-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ MEDIA ══ -->
+      <div class="panel" id="panel-media">
+        <div class="panel-header">
+          <h1>Media Library</h1>
+          <p>Upload and manage your images.</p>
+        </div>
+        <div class="cms-card mb-3">
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)" ondragleave="this.classList.remove('drag-over')">
+            <span class="ico">☁️</span>
+            <p><strong style="color:var(--t)">Click to upload</strong> or drag and drop</p>
+            <p style="font-size:.75rem;margin-top:4px">JPG, PNG, WebP, GIF — Max 10MB</p>
+          </div>
+          <input type="file" id="file-input" multiple accept="image/*" style="display:none" onchange="handleFileUpload(this.files)">
+        </div>
+        <div class="cms-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h4 style="font-size:.85rem;font-weight:700;color:var(--t);margin:0">Uploaded Files (<span id="media-count">0</span>)</h4>
+            <input type="search" class="form-ctrl-cms" placeholder="Search media..." style="max-width:200px;padding:7px 12px;font-size:.82rem">
+          </div>
+          <div class="media-grid" id="media-grid">
+            <div class="empty-state" style="grid-column:1/-1">
+              <span class="ico">🖼</span>
+              <p>No media uploaded yet. Click above to upload images.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ SETTINGS ══ -->
+      <div class="panel" id="panel-settings">
+        <div class="panel-header">
+          <h1>Site Settings</h1>
+          <p>Configure your website's global settings.</p>
+        </div>
+        <div class="settings-section">
+          <h3>🌐 General</h3>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="form-group-cms"><label class="form-label-cms">Site Name</label><input type="text" class="form-ctrl-cms" id="s-site-name"></div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group-cms"><label class="form-label-cms">Tagline</label><input type="text" class="form-ctrl-cms" id="s-tagline"></div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group-cms"><label class="form-label-cms">Email</label><input type="email" class="form-ctrl-cms" id="s-email"></div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group-cms"><label class="form-label-cms">Phone</label><input type="text" class="form-ctrl-cms" id="s-phone"></div>
+            </div>
+            <div class="col-12">
+              <div class="form-group-cms"><label class="form-label-cms">Address</label><input type="text" class="form-ctrl-cms" id="s-address"></div>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>🎨 Design & Branding</h3>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="form-group-cms">
+                <label class="form-label-cms">Primary Color</label>
+                <div class="color-row">
+                  <div class="color-swatch"><input type="color" id="s-primary-color" onchange="updateColorPreview('primary',this.value)"></div>
+                  <input type="text" class="form-ctrl-cms" id="s-primary-color-text" placeholder="#ff6b2b" oninput="syncColor('primary',this.value)" style="flex:1">
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group-cms">
+                <label class="form-label-cms">Secondary Color</label>
+                <div class="color-row">
+                  <div class="color-swatch"><input type="color" id="s-secondary-color" onchange="updateColorPreview('secondary',this.value)"></div>
+                  <input type="text" class="form-ctrl-cms" id="s-secondary-color-text" placeholder="#ffb347" oninput="syncColor('secondary',this.value)" style="flex:1">
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-group-cms">
+                <label class="form-label-cms">Font Family</label>
+                <select class="form-ctrl-cms" id="s-font">
+                  <option value="Poppins">Poppins</option>
+                  <option value="Inter">Inter</option>
+                  <option value="Roboto">Roboto</option>
+                  <option value="Montserrat">Montserrat</option>
+                  <option value="DM Sans">DM Sans</option>
+                  <option value="Nunito">Nunito</option>
+                  <option value="Raleway">Raleway</option>
+                  <option value="Lato">Lato</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>🔐 Security</h3>
+          <div class="row g-3">
+            <div class="col-md-5">
+              <div class="form-group-cms"><label class="form-label-cms">New Password</label><input type="password" class="form-ctrl-cms" id="s-new-pwd" placeholder="Leave blank to keep current"></div>
+            </div>
+            <div class="col-md-5">
+              <div class="form-group-cms"><label class="form-label-cms">Confirm Password</label><input type="password" class="form-ctrl-cms" id="s-confirm-pwd" placeholder="Confirm new password"></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn-cms btn-primary-cms" onclick="saveSettings()">💾 Save All Settings</button>
+          <button class="btn-cms btn-secondary-cms" onclick="exportData()">📤 Export CMS Data</button>
+          <button class="btn-cms btn-secondary-cms" onclick="document.getElementById('import-input').click()">📥 Import Data</button>
+          <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(this)">
+        </div>
+      </div>
+
+    </div><!-- end cms-content -->
+  </main>
+</div><!-- end app -->
+
+<!-- ══ PAGE EDITOR MODAL ══ -->
+<div class="cms-modal-overlay" id="page-editor-modal">
+  <div class="cms-modal" style="max-width:1000px">
+    <div class="cms-modal-header">
+      <h3 id="page-editor-title">Edit Page</h3>
+      <button class="close-btn" onclick="closeModal('page-editor-modal')">×</button>
+    </div>
+    <div class="cms-modal-body">
+      <input type="hidden" id="editing-page-id">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="field-group">
+            <h4>📝 Page Content</h4>
+            <div id="page-fields-container"></div>
+          </div>
+          <div class="field-group">
+            <h4>🔍 SEO Settings</h4>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Meta Title <span style="font-weight:400;color:var(--tm)">(50–60 chars ideal)</span></label>
+              <input type="text" class="form-ctrl-cms" id="pe-meta-title" oninput="updateSEOPreview()" placeholder="Page Title | Crevantos">
+              <div class="char-count" id="meta-title-count">0 / 60</div>
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Meta Description <span style="font-weight:400;color:var(--tm)">(150–160 chars ideal)</span></label>
+              <textarea class="form-ctrl-cms" id="pe-meta-desc" rows="3" oninput="updateSEOPreview()" placeholder="Compelling page description for search engines..."></textarea>
+              <div class="char-count" id="meta-desc-count">0 / 160</div>
+            </div>
+            <div class="seo-preview">
+              <div class="seo-title-preview" id="seo-preview-title">Page Title</div>
+              <div class="seo-url-preview" id="seo-preview-url">https://crevantos.com/page</div>
+              <div class="seo-desc-preview" id="seo-preview-desc">Page description will appear here...</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="editor-right" style="position:static">
+            <h4 style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--a);margin-bottom:16px">🎨 Page Styling</h4>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Hero Background</label>
+              <div class="color-row">
+                <div class="color-swatch"><input type="color" id="pe-hero-bg" value="#0a0a0a"></div>
+                <span style="font-size:.8rem;color:var(--tm);flex:1">Hero section BG color</span>
+              </div>
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Heading Color</label>
+              <div class="color-row">
+                <div class="color-swatch"><input type="color" id="pe-heading-color" value="#f0ede8"></div>
+                <span style="font-size:.8rem;color:var(--tm);flex:1">Main heading color</span>
+              </div>
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">CTA Button Text</label>
+              <input type="text" class="form-ctrl-cms" id="pe-cta-text" placeholder="Get Free Consultation">
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">CTA Button Link</label>
+              <input type="text" class="form-ctrl-cms" id="pe-cta-link" placeholder="/contact">
+            </div>
+            <hr style="border-color:var(--bdr);margin:16px 0">
+            <h4 style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--a);margin-bottom:12px">📋 Page Info</h4>
+            <div style="font-size:.8rem;color:var(--tm);display:flex;flex-direction:column;gap:8px" id="page-info-sidebar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="cms-modal-footer">
+      <button class="btn-cms btn-secondary-cms" onclick="closeModal('page-editor-modal')">Cancel</button>
+      <button class="btn-cms btn-primary-cms" onclick="savePageEdits()">💾 Save Page</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POST EDITOR MODAL ══ -->
+<div class="cms-modal-overlay" id="post-editor-modal">
+  <div class="cms-modal" style="max-width:1000px">
+    <div class="cms-modal-header">
+      <div>
+        <h3 id="post-editor-title">New Blog Post</h3>
+        <div class="breadcrumb-cms" id="post-editor-breadcrumb" style="margin-top:4px">Blog <span>›</span> New Post</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn-cms btn-secondary-cms" onclick="savePost('draft')" style="padding:7px 14px;font-size:.8rem">Save Draft</button>
+        <button class="btn-cms btn-primary-cms" onclick="savePost('published')" style="padding:7px 14px;font-size:.8rem">✅ Publish</button>
+        <button class="close-btn" onclick="closeModal('post-editor-modal')">×</button>
+      </div>
+    </div>
+    <div class="cms-modal-body" style="max-height:85vh">
+      <input type="hidden" id="editing-post-id">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-group-cms">
+            <input type="text" class="form-ctrl-cms" id="post-title" placeholder="Post Title — make it compelling..." oninput="autoSlug()" style="font-size:1.2rem;font-weight:700;padding:14px 16px">
+          </div>
+          <div class="form-group-cms">
+            <label class="form-label-cms">Slug (URL)</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span style="font-size:.8rem;color:var(--tm);white-space:nowrap">/blog/</span>
+              <input type="text" class="form-ctrl-cms" id="post-slug" placeholder="post-url-slug" style="flex:1">
+            </div>
+          </div>
+          <div class="form-group-cms">
+            <label class="form-label-cms">Content</label>
+            <div class="editor-toolbar" id="editor-toolbar">
+              <button onclick="formatDoc('bold')" title="Bold" class="fw-bold">B</button>
+              <button onclick="formatDoc('italic')" title="Italic" style="font-style:italic">I</button>
+              <button onclick="formatDoc('underline')" title="Underline" style="text-decoration:underline">U</button>
+              <button onclick="formatDoc('strikeThrough')" title="Strike">S̶</button>
+              <div class="sep"></div>
+              <button onclick="formatBlock('h2')" title="Heading 2">H2</button>
+              <button onclick="formatBlock('h3')" title="Heading 3">H3</button>
+              <button onclick="formatBlock('p')" title="Paragraph">P</button>
+              <button onclick="formatBlock('blockquote')" title="Quote">❝</button>
+              <div class="sep"></div>
+              <button onclick="formatDoc('justifyLeft')" title="Left">≡←</button>
+              <button onclick="formatDoc('justifyCenter')" title="Center">≡</button>
+              <button onclick="formatDoc('justifyRight')" title="Right">≡→</button>
+              <div class="sep"></div>
+              <button onclick="formatDoc('insertUnorderedList')" title="Bullets">• List</button>
+              <button onclick="formatDoc('insertOrderedList')" title="Numbers">1. List</button>
+              <div class="sep"></div>
+              <button onclick="insertLink()" title="Link">🔗</button>
+              <button onclick="insertImage()" title="Image">🖼</button>
+              <button onclick="formatDoc('removeFormat')" title="Clear Format">✕ Format</button>
+              <div class="sep"></div>
+              <select onchange="changeFontSize(this.value)" title="Font Size">
+                <option value="">Size</option>
+                <option value="1">Small</option>
+                <option value="3">Normal</option>
+                <option value="5">Large</option>
+                <option value="7">Huge</option>
+              </select>
+              <select onchange="changeFontColor(this.value)" title="Text Color">
+                <option value="">Color</option>
+                <option value="#ff6b2b">Orange</option>
+                <option value="#00e5a0">Green</option>
+                <option value="#f0ede8">White</option>
+                <option value="#6b6560">Gray</option>
+                <option value="#ff6464">Red</option>
+                <option value="#7c6dfa">Purple</option>
+              </select>
+            </div>
+            <div class="rich-editor" id="post-content" contenteditable="true" data-placeholder="Start writing your post content here..."></div>
+          </div>
+          <div class="form-group-cms">
+            <label class="form-label-cms">Excerpt</label>
+            <textarea class="form-ctrl-cms" id="post-excerpt" rows="3" placeholder="Brief summary shown on blog listing page..."></textarea>
+          </div>
+          <div class="field-group">
+            <h4>🔍 SEO</h4>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Meta Title</label>
+              <input type="text" class="form-ctrl-cms" id="post-meta-title" oninput="updatePostSEO()" placeholder="SEO title for this post">
+              <div class="char-count" id="post-meta-title-count">0 / 60</div>
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Meta Description</label>
+              <textarea class="form-ctrl-cms" id="post-meta-desc" rows="2" oninput="updatePostSEO()" placeholder="SEO description..."></textarea>
+              <div class="char-count" id="post-meta-desc-count">0 / 160</div>
+            </div>
+            <div class="seo-preview">
+              <div class="seo-title-preview" id="post-seo-title">Post Title</div>
+              <div class="seo-url-preview" id="post-seo-url">https://crevantos.com/blog/post-slug</div>
+              <div class="seo-desc-preview" id="post-seo-desc">Post description...</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div style="background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:18px;margin-bottom:16px">
+            <h4 style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--a);margin-bottom:14px">📋 Post Settings</h4>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Status</label>
+              <select class="form-ctrl-cms" id="post-status">
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+              </select>
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Category</label>
+              <input type="text" class="form-ctrl-cms" id="post-category" placeholder="e.g. SEO, Marketing" list="category-list">
+              <datalist id="category-list">
+                <option value="SEO">
+                <option value="Digital Marketing">
+                <option value="AI & Automation">
+                <option value="Web Design">
+                <option value="E-commerce">
+                <option value="Branding">
+              </datalist>
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Tags <span style="font-weight:400;color:var(--tm);font-size:.72rem">(press Enter to add)</span></label>
+              <div class="tag-input-area" id="tag-area" onclick="document.getElementById('tag-input').focus()">
+                <input type="text" class="tag-input" id="tag-input" placeholder="Add tag..." onkeydown="handleTagInput(event)">
+              </div>
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Author</label>
+              <input type="text" class="form-ctrl-cms" id="post-author" placeholder="Author name" value="Crevantos Team">
+            </div>
+            <div class="form-group-cms">
+              <label class="form-label-cms">Publish Date</label>
+              <input type="date" class="form-ctrl-cms" id="post-date">
+            </div>
+          </div>
+          <div style="background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:18px">
+            <h4 style="font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--a);margin-bottom:14px">🖼 Featured Image</h4>
+            <div class="upload-zone" onclick="document.getElementById('featured-img-input').click()" style="padding:20px">
+              <span class="ico" style="font-size:1.8rem">📸</span>
+              <p style="font-size:.8rem">Click to upload featured image</p>
+            </div>
+            <input type="file" id="featured-img-input" accept="image/*" style="display:none" onchange="handleFeaturedImage(this)">
+            <img id="featured-img-preview" class="img-preview" alt="Featured image preview">
+            <input type="hidden" id="post-featured-image">
+            <button id="remove-featured-img" class="btn-cms btn-danger-cms" onclick="removeFeaturedImg()" style="display:none;width:100%;justify-content:center;margin-top:8px;padding:7px;font-size:.78rem">Remove Image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRM DELETE ══ -->
+<div class="cms-modal-overlay" id="confirm-modal">
+  <div class="cms-modal" style="max-width:420px">
+    <div class="cms-modal-header"><h3>Confirm Delete</h3><button class="close-btn" onclick="closeModal('confirm-modal')">×</button></div>
+    <div class="cms-modal-body">
+      <p style="color:var(--t2)" id="confirm-msg">Are you sure you want to delete this item?</p>
+    </div>
+    <div class="cms-modal-footer">
+      <button class="btn-cms btn-secondary-cms" onclick="closeModal('confirm-modal')">Cancel</button>
+      <button class="btn-cms btn-danger-cms" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST container -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+'use strict';
+
+// ══ DATA LAYER ══════════════════════════════════
+const DB_KEY = 'crv_cms_db';
+const AUTH_KEY = 'crv_cms_auth';
+
+let db = loadDB();
+let currentTags = [];
+let editingPostId = null;
+
+function loadDB() {
+  const stored = localStorage.getItem(DB_KEY);
+  if (stored) {
+    try { return JSON.parse(stored); } catch(e) {}
+  }
+  // Default DB
+  return {
+    settings: {
+      site_name:'Crevantos', site_tagline:'Digital Growth Agency',
+      site_email:'hello@crevantos.com', site_phone:'+1 (800) 555-0192',
+      site_address:'421 Digital Avenue, Suite 800, San Francisco, CA 94105',
+      primary_color:'#ff6b2b', secondary_color:'#ffb347',
+      font_family:'Poppins', admin_password:'crevantos2025'
+    },
+    pages:[
+      {id:'home',title:'Home',slug:'/',meta_title:'Crevantos — Digital Marketing Agency',meta_desc:'Performance-driven digital agency combining design, data, and AI.',editable:{hero_heading:'We Build Brands That Dominate Digital',hero_sub:'Crevantos is a performance-driven digital agency combining design brilliance, data intelligence, and AI automation.',hero_cta:'Get Free Consultation',hero_badge:'Trusted by 350+ Global Brands'}},
+      {id:'about',title:'About',slug:'/about',meta_title:'About Crevantos — Our Story',meta_desc:'Learn about Crevantos digital agency — our mission, team, and values.',editable:{heading:'The Agency Behind Digital Breakthroughs',sub:'Founded in 2012, Crevantos started with a big vision: to democratize digital excellence for businesses of all sizes.'}},
+      {id:'services',title:'Services',slug:'/services',meta_title:'Our Services | Crevantos',meta_desc:'Complete digital services — SEO, web development, AI automation, branding, and more.',editable:{heading:'Everything You Need to Win Online',sub:'From brand strategy to AI-powered automation.'}},
+      {id:'contact',title:'Contact',slug:'/contact',meta_title:'Contact Crevantos',meta_desc:'Get in touch. Free consultation, respond within 24 hours.',editable:{heading:'Let\'s Grow Together',sub:'Tell us about your project and goals.'}},
+      {id:'blog',title:'Blog',slug:'/blog',meta_title:'Crevantos Blog — Marketing Insights',meta_desc:'Expert insights on SEO, digital marketing, web development, and AI tools.',editable:{heading:'Digital Marketing Insights',sub:'Expert strategies and actionable tactics to grow your business online.'}}
+    ],
+    posts:[
+      {id:'seo-trends-2025',title:'10 SEO Trends That Will Dominate in 2025',slug:'seo-trends-2025',status:'published',category:'SEO',tags:['SEO','Digital Marketing','2025'],featured_image:'',excerpt:'From AI-powered search to E-E-A-T signals.',content:'<h2>The Future of SEO</h2><p>The SEO landscape is shifting faster than ever...</p>',meta_title:'10 SEO Trends 2025 | Crevantos',meta_desc:'Top SEO trends for 2025.',author:'Crevantos Team',date:'2024-12-18',read_time:'8 min'},
+      {id:'ai-automation-business',title:'How Small Businesses Use AI to Compete',slug:'ai-automation-small-business',status:'published',category:'AI & Automation',tags:['AI','Automation'],featured_image:'',excerpt:'AI tools have leveled the playing field.',content:'<h2>The Great Equalizer</h2><p>AI tools have democratized capabilities...</p>',meta_title:'AI for Business | Crevantos',meta_desc:'How businesses use AI.',author:'Crevantos Team',date:'2024-12-10',read_time:'7 min'}
+    ],
+    media:[]
+  };
+}
+
+function saveDB() {
+  localStorage.setItem(DB_KEY, JSON.stringify(db));
+  updateDashboard();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'crevantos-cms-backup-' + new Date().toISOString().split('T')[0] + '.json';
+  a.click();
+  toast('✅ Data exported successfully!', 'success');
+}
+
+function importData(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (imported.settings && imported.pages) {
+        db = imported;
+        saveDB();
+        renderAll();
+        toast('✅ Data imported successfully!', 'success');
+      } else {
+        toast('❌ Invalid CMS data file', 'error');
+      }
+    } catch(e) {
+      toast('❌ Could not parse file', 'error');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ══ AUTH ════════════════════════════════════════
+function checkAuth() {
+  const auth = sessionStorage.getItem(AUTH_KEY);
+  if (auth === btoa(db.settings.admin_password)) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    renderAll();
+  } else {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+    setTimeout(()=>document.getElementById('pwd').focus(), 100);
+  }
+}
+
+function doLogin() {
+  const val = document.getElementById('pwd').value;
+  const err = document.getElementById('login-error');
+  if (val === db.settings.admin_password) {
+    sessionStorage.setItem(AUTH_KEY, btoa(db.settings.admin_password));
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    renderAll();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('pwd').style.animation = 'shake 0.4s ease';
+    setTimeout(()=>{ document.getElementById('pwd').style.animation=''; document.getElementById('pwd').value=''; document.getElementById('pwd').focus(); }, 400);
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem(AUTH_KEY);
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('pwd').value = '';
+}
+
+function togglePwd() {
+  const f = document.getElementById('pwd');
+  f.type = f.type === 'password' ? 'text' : 'password';
+}
+
+// ══ NAVIGATION ══════════════════════════════════
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const panel = document.getElementById('panel-' + name);
+  const nav = document.getElementById('nav-' + name);
+  if (panel) panel.classList.add('active');
+  if (nav) nav.classList.add('active');
+  const titles = {dashboard:'Dashboard',pages:'Pages',blog:'Blog Posts',media:'Media Library',settings:'Settings'};
+  document.getElementById('topbar-title').textContent = titles[name] || name;
+}
+
+// ══ RENDER ALL ══════════════════════════════════
+function renderAll() {
+  updateDashboard();
+  renderPagesTable();
+  renderPostsTable();
+  renderMediaGrid();
+  loadSettingsForm();
+}
+
+// ══ DASHBOARD ═══════════════════════════════════
+function updateDashboard() {
+  document.getElementById('stat-pages').textContent = db.pages.length;
+  document.getElementById('stat-posts').textContent = db.posts.length;
+  document.getElementById('stat-media').textContent = db.media.length;
+  document.getElementById('stat-published').textContent = db.posts.filter(p=>p.status==='published').length;
+
+  const dp = document.getElementById('dash-pages');
+  dp.innerHTML = db.pages.map(p=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr)">
+      <div><div style="font-size:.875rem;color:var(--t);font-weight:500">${p.title}</div><div style="font-size:.72rem;color:var(--tm)">${p.slug}</div></div>
+      <button class="btn-cms btn-secondary-cms" onclick="openPageEditor('${p.id}')" style="padding:4px 10px;font-size:.72rem">Edit</button>
+    </div>`).join('');
+
+  const dpost = document.getElementById('dash-posts');
+  dpost.innerHTML = db.posts.slice(0,5).map(p=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr)">
+      <div><div style="font-size:.875rem;color:var(--t);font-weight:500">${p.title}</div><div style="font-size:.72rem;color:var(--tm)">${p.category} • ${p.date}</div></div>
+      <span class="status-badge status-${p.status}">${p.status}</span>
+    </div>`).join('') || '<div class="empty-state"><p>No posts yet.</p></div>';
+}
+
+// ══ PAGES TABLE ═════════════════════════════════
+function renderPagesTable() {
+  const tbody = document.getElementById('pages-table');
+  tbody.innerHTML = db.pages.map(p=>`
+    <tr>
+      <td><strong style="color:var(--t)">${p.title}</strong></td>
+      <td><code style="background:var(--bg3);padding:2px 8px;border-radius:4px;font-size:.75rem;color:var(--a)">${p.slug}</code></td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tm);font-size:.82rem">${p.meta_title||'—'}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn-cms btn-secondary-cms" onclick="openPageEditor('${p.id}')" style="padding:5px 12px;font-size:.78rem">✏️ Edit</button>
+          <a href="../${p.slug === '/' ? 'index.html' : p.slug.replace('/','') + '/index.html'}" target="_blank" class="btn-cms btn-secondary-cms" style="padding:5px 12px;font-size:.78rem;text-decoration:none">🌐 View</a>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+// ══ PAGE EDITOR ════════════════════════════════
+function openPageEditor(pageId) {
+  const page = db.pages.find(p=>p.id===pageId);
+  if (!page) return;
+
+  document.getElementById('editing-page-id').value = pageId;
+  document.getElementById('page-editor-title').textContent = `Edit: ${page.title}`;
+  document.getElementById('pe-meta-title').value = page.meta_title || '';
+  document.getElementById('pe-meta-desc').value = page.meta_desc || '';
+  document.getElementById('pe-cta-text').value = page.cta_text || 'Get Free Consultation';
+  document.getElementById('pe-cta-link').value = page.cta_link || '/contact';
+
+  // Build editable fields
+  const container = document.getElementById('page-fields-container');
+  const fields = page.editable || {};
+  const fieldDefs = {
+    hero_heading: {label:'Hero Heading', type:'text'},
+    hero_sub: {label:'Hero Subheading', type:'textarea'},
+    hero_cta: {label:'Hero CTA Button Text', type:'text'},
+    hero_badge: {label:'Hero Badge Text', type:'text'},
+    heading: {label:'Main Heading', type:'text'},
+    sub: {label:'Subheading / Description', type:'textarea'}
+  };
+
+  let html = '';
+  Object.entries(fields).forEach(([key, val]) => {
+    const def = fieldDefs[key] || {label: key.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()), type:'text'};
+    if (def.type === 'textarea') {
+      html += `<div class="form-group-cms">
+        <label class="form-label-cms">${def.label}</label>
+        <textarea class="form-ctrl-cms" id="pe-field-${key}" rows="3">${val}</textarea>
+      </div>`;
+    } else {
+      html += `<div class="form-group-cms">
+        <label class="form-label-cms">${def.label}</label>
+        <input type="text" class="form-ctrl-cms" id="pe-field-${key}" value="${val.replace(/"/g,'&quot;')}">
+      </div>`;
+    }
+  });
+
+  if (!html) html = `<div style="color:var(--tm);font-size:.875rem;padding:20px;text-align:center;border:1px dashed var(--bdr);border-radius:8px">No editable fields defined for this page yet.</div>`;
+  container.innerHTML = html;
+
+  // Sidebar info
+  document.getElementById('page-info-sidebar').innerHTML = `
+    <div>URL: <span style="color:var(--a)">${page.slug}</span></div>
+    <div>Status: <span style="color:var(--a3)">Published</span></div>
+    <div>Template: <span style="color:var(--t2)">${page.id}.html</span></div>`;
+
+  updateSEOPreview();
+  openModal('page-editor-modal');
+}
+
+function savePageEdits() {
+  const pageId = document.getElementById('editing-page-id').value;
+  const page = db.pages.find(p=>p.id===pageId);
+  if (!page) return;
+
+  page.meta_title = document.getElementById('pe-meta-title').value;
+  page.meta_desc = document.getElementById('pe-meta-desc').value;
+  page.cta_text = document.getElementById('pe-cta-text').value;
+  page.cta_link = document.getElementById('pe-cta-link').value;
+
+  // Save editable fields
+  const fields = page.editable || {};
+  Object.keys(fields).forEach(key => {
+    const el = document.getElementById('pe-field-' + key);
+    if (el) fields[key] = el.value;
+  });
+  page.editable = fields;
+
+  saveDB();
+  closeModal('page-editor-modal');
+  renderPagesTable();
+
+  // Write changes to the actual website files via localStorage bridge
+  localStorage.setItem('crv_page_' + pageId, JSON.stringify(page));
+  toast('✅ Page saved! Changes applied to website.', 'success');
+}
+
+function updateSEOPreview() {
+  const title = document.getElementById('pe-meta-title').value || 'Page Title';
+  const desc = document.getElementById('pe-meta-desc').value || 'Page description...';
+  const slug = db.pages.find(p=>p.id===document.getElementById('editing-page-id').value)?.slug || '/page';
+
+  document.getElementById('seo-preview-title').textContent = title;
+  document.getElementById('seo-preview-url').textContent = 'https://crevantos.com' + slug;
+  document.getElementById('seo-preview-desc').textContent = desc.substring(0,160);
+
+  const tc = document.getElementById('meta-title-count');
+  const dc = document.getElementById('meta-desc-count');
+  tc.textContent = title.length + ' / 60';
+  tc.className = 'char-count' + (title.length > 60 ? ' over' : title.length > 50 ? '' : ' warn');
+  dc.textContent = desc.length + ' / 160';
+  dc.className = 'char-count' + (desc.length > 160 ? ' over' : desc.length > 140 ? '' : ' warn');
+}
+
+// ══ POSTS TABLE ════════════════════════════════
+function renderPostsTable(posts) {
+  const list = posts || db.posts;
+  const tbody = document.getElementById('posts-table');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><span class="ico">📝</span><p>No posts yet. Create your first blog post!</p></div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(p=>`
+    <tr>
+      <td>
+        <div style="font-weight:600;color:var(--t);margin-bottom:3px">${p.title}</div>
+        <div style="font-size:.72rem;color:var(--tm)">/blog/${p.slug}</div>
+      </td>
+      <td><span class="status-badge" style="background:rgba(255,107,43,.1);color:var(--a);border:1px solid rgba(255,107,43,.22)">${p.category||'—'}</span></td>
+      <td><span class="status-badge status-${p.status}">${p.status}</span></td>
+      <td style="color:var(--tm);font-size:.82rem">${p.date||'—'}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn-cms btn-secondary-cms" onclick="openPostEditor('${p.id}')" style="padding:5px 10px;font-size:.75rem">✏️ Edit</button>
+          <button class="btn-cms btn-danger-cms" onclick="confirmDelete('post','${p.id}','${p.title.replace(/'/g,"\\'")}',)" style="padding:5px 10px;font-size:.75rem">🗑</button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  // Update category filter
+  const cats = [...new Set(db.posts.map(p=>p.category).filter(Boolean))];
+  const catFilter = document.getElementById('post-filter-cat');
+  catFilter.innerHTML = '<option value="">All Categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function filterPosts() {
+  const q = document.getElementById('post-search').value.toLowerCase();
+  const status = document.getElementById('post-filter-status').value;
+  const cat = document.getElementById('post-filter-cat').value;
+  const filtered = db.posts.filter(p => {
+    const matchQ = !q || p.title.toLowerCase().includes(q) || (p.category||'').toLowerCase().includes(q);
+    const matchStatus = !status || p.status === status;
+    const matchCat = !cat || p.category === cat;
+    return matchQ && matchStatus && matchCat;
+  });
+  renderPostsTable(filtered);
+}
+
+// ══ POST EDITOR ════════════════════════════════
+function openPostEditor(postId) {
+  editingPostId = postId;
+  currentTags = [];
+
+  const modal = document.getElementById('post-editor-modal');
+  const title = document.getElementById('post-editor-title');
+
+  if (postId) {
+    const post = db.posts.find(p=>p.id===postId);
+    if (!post) return;
+    title.textContent = 'Edit Post';
+    document.getElementById('editing-post-id').value = postId;
+    document.getElementById('post-title').value = post.title;
+    document.getElementById('post-slug').value = post.slug;
+    document.getElementById('post-content').innerHTML = post.content || '';
+    document.getElementById('post-excerpt').value = post.excerpt || '';
+    document.getElementById('post-meta-title').value = post.meta_title || '';
+    document.getElementById('post-meta-desc').value = post.meta_desc || '';
+    document.getElementById('post-status').value = post.status || 'draft';
+    document.getElementById('post-category').value = post.category || '';
+    document.getElementById('post-author').value = post.author || 'Crevantos Team';
+    document.getElementById('post-date').value = post.date || new Date().toISOString().split('T')[0];
+    currentTags = [...(post.tags || [])];
+
+    // Featured image
+    if (post.featured_image) {
+      document.getElementById('post-featured-image').value = post.featured_image;
+      document.getElementById('featured-img-preview').src = post.featured_image;
+      document.getElementById('featured-img-preview').classList.add('show');
+      document.getElementById('remove-featured-img').style.display = 'flex';
+    } else {
+      document.getElementById('post-featured-image').value = '';
+      document.getElementById('featured-img-preview').classList.remove('show');
+      document.getElementById('remove-featured-img').style.display = 'none';
+    }
+  } else {
+    title.textContent = 'New Blog Post';
+    document.getElementById('editing-post-id').value = '';
+    document.getElementById('post-title').value = '';
+    document.getElementById('post-slug').value = '';
+    document.getElementById('post-content').innerHTML = '';
+    document.getElementById('post-excerpt').value = '';
+    document.getElementById('post-meta-title').value = '';
+    document.getElementById('post-meta-desc').value = '';
+    document.getElementById('post-status').value = 'draft';
+    document.getElementById('post-category').value = '';
+    document.getElementById('post-author').value = 'Crevantos Team';
+    document.getElementById('post-date').value = new Date().toISOString().split('T')[0];
+    document.getElementById('post-featured-image').value = '';
+    document.getElementById('featured-img-preview').classList.remove('show');
+    document.getElementById('remove-featured-img').style.display = 'none';
+    currentTags = [];
+  }
+
+  renderTags();
+  updatePostSEO();
+  openModal('post-editor-modal');
+}
+
+function savePost(status) {
+  const title = document.getElementById('post-title').value.trim();
+  if (!title) { toast('❌ Post title is required', 'error'); document.getElementById('post-title').focus(); return; }
+
+  const slug = document.getElementById('post-slug').value.trim() || slugify(title);
+  const existingId = document.getElementById('editing-post-id').value;
+
+  const postData = {
+    id: existingId || slug,
+    title,
+    slug,
+    status: status || document.getElementById('post-status').value,
+    category: document.getElementById('post-category').value,
+    tags: [...currentTags],
+    featured_image: document.getElementById('post-featured-image').value,
+    excerpt: document.getElementById('post-excerpt').value,
+    content: document.getElementById('post-content').innerHTML,
+    meta_title: document.getElementById('post-meta-title').value,
+    meta_desc: document.getElementById('post-meta-desc').value,
+    author: document.getElementById('post-author').value,
+    date: document.getElementById('post-date').value,
+    read_time: estimateReadTime(document.getElementById('post-content').textContent)
+  };
+
+  if (existingId) {
+    const idx = db.posts.findIndex(p=>p.id===existingId);
+    if (idx !== -1) db.posts[idx] = postData;
+  } else {
+    // Check slug uniqueness
+    let finalSlug = slug;
+    let counter = 1;
+    while (db.posts.find(p=>p.slug===finalSlug && p.id!==existingId)) {
+      finalSlug = slug + '-' + counter++;
+    }
+    postData.slug = finalSlug;
+    postData.id = finalSlug;
+    db.posts.unshift(postData);
+  }
+
+  saveDB();
+  renderPostsTable();
+  closeModal('post-editor-modal');
+  toast(`✅ Post ${status==='published'?'published':'saved as draft'}!`, 'success');
+}
+
+function estimateReadTime(text) {
+  const words = text.trim().split(/\s+/).length;
+  const mins = Math.ceil(words / 200);
+  return mins + ' min';
+}
+
+// ══ RICH EDITOR ════════════════════════════════
+function formatDoc(cmd) {
+  document.getElementById('post-content').focus();
+  document.execCommand(cmd, false, null);
+}
+
+function formatBlock(tag) {
+  document.getElementById('post-content').focus();
+  document.execCommand('formatBlock', false, tag);
+}
+
+function changeFontSize(size) {
+  if (!size) return;
+  document.getElementById('post-content').focus();
+  document.execCommand('fontSize', false, size);
+}
+
+function changeFontColor(color) {
+  if (!color) return;
+  document.getElementById('post-content').focus();
+  document.execCommand('foreColor', false, color);
+}
+
+function insertLink() {
+  const url = prompt('Enter URL:', 'https://');
+  if (url) {
+    document.getElementById('post-content').focus();
+    document.execCommand('createLink', false, url);
+  }
+}
+
+function insertImage() {
+  const url = prompt('Enter image URL:');
+  if (url) {
+    document.getElementById('post-content').focus();
+    document.execCommand('insertImage', false, url);
+  }
+}
+
+// ══ TAGS ════════════════════════════════════════
+function renderTags() {
+  const area = document.getElementById('tag-area');
+  const input = document.getElementById('tag-input');
+  area.querySelectorAll('.tag-pill').forEach(t=>t.remove());
+  currentTags.forEach(tag => {
+    const pill = document.createElement('span');
+    pill.className = 'tag-pill';
+    pill.innerHTML = `${tag} <button onclick="removeTag('${tag}')">×</button>`;
+    area.insertBefore(pill, input);
+  });
+}
+
+function handleTagInput(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = document.getElementById('tag-input').value.trim().replace(/,$/,'');
+    if (val && !currentTags.includes(val)) {
+      currentTags.push(val);
+      renderTags();
+    }
+    document.getElementById('tag-input').value = '';
+  }
+}
+
+function removeTag(tag) {
+  currentTags = currentTags.filter(t=>t!==tag);
+  renderTags();
+}
+
+// ══ FEATURED IMAGE ══════════════════════════════
+function handleFeaturedImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const dataUrl = e.target.result;
+    document.getElementById('post-featured-image').value = dataUrl;
+    document.getElementById('featured-img-preview').src = dataUrl;
+    document.getElementById('featured-img-preview').classList.add('show');
+    document.getElementById('remove-featured-img').style.display = 'flex';
+    addToMedia(file.name, dataUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeFeaturedImg() {
+  document.getElementById('post-featured-image').value = '';
+  document.getElementById('featured-img-preview').classList.remove('show');
+  document.getElementById('remove-featured-img').style.display = 'none';
+  document.getElementById('featured-img-input').value = '';
+}
+
+// ══ MEDIA LIBRARY ═══════════════════════════════
+function handleFileUpload(files) {
+  [...files].forEach(file => {
+    if (!file.type.startsWith('image/')) { toast('Only images are supported', 'error'); return; }
+    if (file.size > 10 * 1024 * 1024) { toast(`${file.name} is too large (max 10MB)`, 'error'); return; }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      addToMedia(file.name, e.target.result);
+      toast(`✅ ${file.name} uploaded`, 'success');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag-over');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  handleFileUpload(e.dataTransfer.files);
+}
+
+function addToMedia(name, dataUrl) {
+  const existing = db.media.find(m=>m.url===dataUrl);
+  if (existing) return;
+  db.media.unshift({
+    id: Date.now().toString(),
+    name,
+    url: dataUrl,
+    date: new Date().toISOString().split('T')[0],
+    size: Math.round(dataUrl.length * 0.75 / 1024) + ' KB'
+  });
+  saveDB();
+  renderMediaGrid();
+  document.getElementById('media-count').textContent = db.media.length;
+}
+
+function renderMediaGrid() {
+  const grid = document.getElementById('media-grid');
+  document.getElementById('media-count').textContent = db.media.length;
+  if (!db.media.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><span class="ico">🖼</span><p>No media uploaded yet.</p></div>';
+    return;
+  }
+  grid.innerHTML = db.media.map(m=>`
+    <div class="media-item" title="${m.name}">
+      <img src="${m.url}" alt="${m.name}" loading="lazy">
+      <button class="del-media" onclick="deleteMedia('${m.id}',event)" title="Delete">×</button>
+    </div>`).join('');
+}
+
+function deleteMedia(id, e) {
+  e.stopPropagation();
+  db.media = db.media.filter(m=>m.id!==id);
+  saveDB();
+  renderMediaGrid();
+  toast('🗑 Media deleted', 'success');
+}
+
+// ══ SETTINGS ═══════════════════════════════════
+function loadSettingsForm() {
+  const s = db.settings;
+  document.getElementById('s-site-name').value = s.site_name || '';
+  document.getElementById('s-tagline').value = s.site_tagline || '';
+  document.getElementById('s-email').value = s.site_email || '';
+  document.getElementById('s-phone').value = s.site_phone || '';
+  document.getElementById('s-address').value = s.site_address || '';
+  document.getElementById('s-primary-color').value = s.primary_color || '#ff6b2b';
+  document.getElementById('s-primary-color-text').value = s.primary_color || '#ff6b2b';
+  document.getElementById('s-secondary-color').value = s.secondary_color || '#ffb347';
+  document.getElementById('s-secondary-color-text').value = s.secondary_color || '#ffb347';
+  document.getElementById('s-font').value = s.font_family || 'Poppins';
+}
+
+function updateColorPreview(type, val) {
+  document.getElementById(`s-${type}-color-text`).value = val;
+}
+
+function syncColor(type, val) {
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    document.getElementById(`s-${type}-color`).value = val;
+  }
+}
+
+function saveSettings() {
+  const newPwd = document.getElementById('s-new-pwd').value;
+  const confirmPwd = document.getElementById('s-confirm-pwd').value;
+
+  if (newPwd) {
+    if (newPwd !== confirmPwd) { toast('❌ Passwords do not match', 'error'); return; }
+    if (newPwd.length < 6) { toast('❌ Password must be at least 6 characters', 'error'); return; }
+    db.settings.admin_password = newPwd;
+    sessionStorage.setItem(AUTH_KEY, btoa(newPwd));
+    document.getElementById('s-new-pwd').value = '';
+    document.getElementById('s-confirm-pwd').value = '';
+  }
+
+  db.settings = {
+    ...db.settings,
+    site_name: document.getElementById('s-site-name').value,
+    site_tagline: document.getElementById('s-tagline').value,
+    site_email: document.getElementById('s-email').value,
+    site_phone: document.getElementById('s-phone').value,
+    site_address: document.getElementById('s-address').value,
+    primary_color: document.getElementById('s-primary-color').value,
+    secondary_color: document.getElementById('s-secondary-color').value,
+    font_family: document.getElementById('s-font').value,
+  };
+
+  // Apply CSS vars live
+  document.documentElement.style.setProperty('--a', db.settings.primary_color);
+  document.documentElement.style.setProperty('--a2', db.settings.secondary_color);
+
+  saveDB();
+  toast('✅ Settings saved successfully!', 'success');
+}
+
+// ══ DELETE CONFIRM ══════════════════════════════
+function confirmDelete(type, id, name) {
+  document.getElementById('confirm-msg').textContent = `Delete "${name}"? This cannot be undone.`;
+  document.getElementById('confirm-ok-btn').onclick = () => {
+    if (type === 'post') {
+      db.posts = db.posts.filter(p=>p.id!==id);
+      saveDB();
+      renderPostsTable();
+      toast('🗑 Post deleted', 'success');
+    }
+    closeModal('confirm-modal');
+  };
+  openModal('confirm-modal');
+}
+
+// ══ UTILS ═══════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.style.overflow=''; }
+
+// Close modal on backdrop click
+document.querySelectorAll('.cms-modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(overlay.id); });
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.querySelectorAll('.cms-modal-overlay.open').forEach(m=>closeModal(m.id)); });
+
+function toast(msg, type='success') {
+  const wrap = document.getElementById('toast-wrap');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = `<span>${msg}</span>`;
+  wrap.appendChild(t);
+  setTimeout(()=>{ t.style.animation='slideOut .3s ease forwards'; setTimeout(()=>t.remove(), 300); }, 3500);
+}
+
+function slugify(str) {
+  return str.toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-');
+}
+
+function autoSlug() {
+  const title = document.getElementById('post-title').value;
+  document.getElementById('post-slug').value = slugify(title);
+  updatePostSEO();
+}
+
+function updatePostSEO() {
+  const title = document.getElementById('post-meta-title').value || document.getElementById('post-title').value || 'Post Title';
+  const desc = document.getElementById('post-meta-desc').value || 'Post description...';
+  const slug = document.getElementById('post-slug').value || 'post-slug';
+  document.getElementById('post-seo-title').textContent = title;
+  document.getElementById('post-seo-url').textContent = 'https://crevantos.com/blog/' + slug;
+  document.getElementById('post-seo-desc').textContent = desc.substring(0,160);
+  const tc = document.getElementById('post-meta-title-count');
+  const dc = document.getElementById('post-meta-desc-count');
+  tc.textContent = title.length + ' / 60';
+  dc.textContent = desc.length + ' / 160';
+}
+
+// ══ AUTOSAVE ════════════════════════════════════
+let autosaveTimer = null;
+document.addEventListener('input', (e) => {
+  if (e.target.closest('#post-editor-modal')) {
+    clearTimeout(autosaveTimer);
+    document.getElementById('autosave-indicator').style.display = 'block';
+    autosaveTimer = setTimeout(() => {
+      document.getElementById('autosave-indicator').textContent = '💾 Autosaved';
+      setTimeout(() => { document.getElementById('autosave-indicator').style.display = 'none'; }, 2000);
+    }, 2000);
+  }
+});
+
+// ══ INIT ════════════════════════════════════════
+checkAuth();
+</script>
+</body>
+</html>

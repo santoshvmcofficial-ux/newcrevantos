@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Crevantos CMS</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .adm-sidebar { width: 240px; flex-shrink: 0; background: var(--bg2); border-right: 1px solid var(--bdr); min-height: 100vh; padding: 24px 0; }
+    .adm-main { flex: 1; padding: 32px; overflow-y: auto; }
+    .adm-nav a { display: flex; align-items: center; gap: 10px; padding: 10px 20px; color: var(--tm); font-size: .875rem; font-family: var(--fd); font-weight: 500; border-left: 2px solid transparent; transition: all .2s; }
+    .adm-nav a:hover, .adm-nav a.active { color: var(--t); background: var(--bgc); border-left-color: var(--a); }
+    .adm-nav .nav-section { font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: var(--tm); padding: 16px 20px 6px; font-family: var(--fd); font-weight: 700; }
+    .adm-panel { display: none; } .adm-panel.active { display: block; }
+    .cms-item { background: var(--bgc); border: 1px solid var(--bdr); border-radius: var(--r); padding: 20px; margin-bottom: 12px; cursor: pointer; transition: all .2s; }
+    .cms-item:hover { border-color: var(--bdr2); }
+    .cms-item .ci-title { font-family: var(--fd); font-weight: 600; color: var(--t); margin-bottom: 3px; }
+    .cms-item .ci-meta { font-size: .78rem; color: var(--tm); }
+    .stat-card { background: var(--bgc); border: 1px solid var(--bdr); border-radius: var(--r); padding: 24px; text-align: center; }
+    .stat-card .s-n { font-family: var(--fd); font-size: 2rem; font-weight: 800; background: linear-gradient(125deg, var(--a), var(--a2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .edit-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .edit-modal.open { display: flex; }
+    .edit-box { background: var(--bg3); border: 1px solid var(--bdr); border-radius: var(--rl); padding: 36px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+</head>
+<body style="margin:0;padding:0;">
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="login-screen" style="display:none;position:fixed;inset:0;z-index:99999;background:#0a0a0a;align-items:center;justify-content:center;flex-direction:column;">
+  <div style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:72px 72px;-webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black 20%,transparent 80%);mask-image:radial-gradient(ellipse 70% 70% at 50% 50%,black 20%,transparent 80%);"></div>
+  <div style="position:absolute;top:20%;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(255,107,43,0.08),transparent 70%);pointer-events:none;"></div>
+  <div style="position:relative;z-index:1;width:100%;max-width:420px;padding:20px;">
+    <div style="text-align:center;margin-bottom:36px;">
+      <div style="margin-bottom:18px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="64" height="64">
+          <defs><linearGradient id="lig" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b2b"/><stop offset="100%" stop-color="#ffb347"/></linearGradient></defs>
+          <rect x="2" y="2" width="22" height="48" rx="8" fill="url(#lig)"/>
+          <rect x="28" y="2" width="22" height="48" rx="8" fill="rgba(255,107,43,0.18)" stroke="url(#lig)" stroke-width="1.5"/>
+          <text x="13" y="36" font-family="Poppins,sans-serif" font-weight="900" font-size="24" fill="#fff" text-anchor="middle">C</text>
+          <text x="39" y="36" font-family="Poppins,sans-serif" font-weight="900" font-size="24" fill="#ff6b2b" text-anchor="middle">V</text>
+        </svg>
+      </div>
+      <div style="font-family:'Poppins',sans-serif;font-weight:900;font-size:1.6rem;letter-spacing:-0.03em;color:#f0ede8;">Crevan<span style="color:#ff6b2b;">tos</span></div>
+      <div style="font-size:0.7rem;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#6b6560;margin-top:4px;">CMS Admin Panel</div>
+    </div>
+    <div style="background:#111;border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:36px;position:relative;overflow:hidden;">
+      <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(135deg,#ff6b2b,#ffb347);"></div>
+      <h2 style="font-family:'Poppins',sans-serif;font-size:1.25rem;font-weight:700;color:#f0ede8;margin-bottom:6px;letter-spacing:-0.02em;">Welcome back</h2>
+      <p style="font-size:0.84rem;color:#6b6560;margin-bottom:28px;">Sign in to manage your website content.</p>
+      <div id="login-error" style="display:none;background:rgba(255,80,80,0.1);border:1px solid rgba(255,80,80,0.25);border-radius:8px;padding:10px 14px;font-size:0.82rem;color:#ff6b6b;margin-bottom:18px;font-family:'Poppins',sans-serif;">Incorrect password. Please try again.</div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:0.78rem;font-weight:700;color:#c8c0b4;margin-bottom:7px;font-family:'Poppins',sans-serif;letter-spacing:0.02em;">USERNAME</label>
+        <div style="width:100%;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.06);border-radius:8px;padding:12px 16px;font-family:'Poppins',sans-serif;font-size:0.9rem;color:#6b6560;">admin</div>
+      </div>
+      <div style="margin-bottom:24px;">
+        <label for="admin-password" style="display:block;font-size:0.78rem;font-weight:700;color:#c8c0b4;margin-bottom:7px;font-family:'Poppins',sans-serif;letter-spacing:0.02em;">PASSWORD</label>
+        <div style="position:relative;">
+          <input type="password" id="admin-password" placeholder="Enter your password" autocomplete="current-password"
+            style="width:100%;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.08);border-radius:8px;padding:12px 46px 12px 16px;font-family:'Poppins',sans-serif;font-size:0.9rem;color:#f0ede8;outline:none;transition:border-color 0.28s;box-sizing:border-box;"
+            onfocus="this.style.borderColor='#ff6b2b';this.style.boxShadow='0 0 0 3px rgba(255,107,43,0.12)'"
+            onblur="this.style.borderColor='rgba(255,255,255,0.08)';this.style.boxShadow='none'"
+            onkeydown="if(event.key==='Enter')doLogin()">
+          <button onclick="togglePwdView()" type="button" id="pwd-toggle" title="Show/hide password"
+            style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#6b6560;font-size:1rem;padding:4px;">&#128065;</button>
+        </div>
+      </div>
+      <button onclick="doLogin()" id="login-btn"
+        style="width:100%;padding:13px;border-radius:8px;background:linear-gradient(135deg,#ff6b2b,#ffb347);color:#fff;font-family:'Poppins',sans-serif;font-weight:700;font-size:0.92rem;border:none;cursor:pointer;transition:transform 0.28s,box-shadow 0.28s;box-shadow:0 4px 20px rgba(255,107,43,0.35);"
+        onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 36px rgba(255,107,43,0.55)'"
+        onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(255,107,43,0.35)'">
+        Sign In to CMS &rarr;
+      </button>
+      <p style="text-align:center;font-size:0.74rem;color:#6b6560;margin-top:20px;margin-bottom:0;font-family:'Poppins',sans-serif;">
+        Default password: <code style="background:rgba(255,107,43,0.1);color:#ff6b2b;padding:2px 7px;border-radius:4px;font-size:0.78rem;">crevantos2025</code>
+      </p>
+    </div>
+    <p style="text-align:center;font-size:0.72rem;color:#3a3835;margin-top:20px;">Change password in admin/index.html &rarr; ADMIN_PASSWORD variable</p>
+  </div>
+</div>
+
+<!-- ══ ADMIN CONTENT (hidden until login) ══ -->
+<div id="admin-panel" style="display:none;">
+<div style="display:flex;min-height:100vh;">
+  <!-- SIDEBAR -->
+  <aside class="adm-sidebar" role="navigation" aria-label="Admin navigation">
+    <div style="padding:0 20px 20px;border-bottom:1px solid var(--bdr);">
+      <span style="font-family:var(--fd);font-weight:800;font-size:1.2rem;background:linear-gradient(125deg,var(--a),var(--a2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Crevantos CMS</span>
+      <p style="font-size:.72rem;color:var(--tm);margin:4px 0 0;">Admin Panel v1.0</p>
+    </div>
+    <nav class="adm-nav">
+      <div class="nav-section">Main</div>
+      <a href="#" class="active" onclick="showPanel('dashboard');return false;">📊 Dashboard</a>
+      <div class="nav-section">Content</div>
+      <a href="#" onclick="showPanel('pages');return false;">📄 Pages</a>
+      <a href="#" onclick="showPanel('blog');return false;">📰 Blog Posts</a>
+      <a href="#" onclick="showPanel('services');return false;">⚡ Services</a>
+      <div class="nav-section">Settings</div>
+      <a href="#" onclick="showPanel('site');return false;">⚙️ Site Settings</a>
+      <a href="#" onclick="showPanel('seo');return false;">🔍 SEO Settings</a>
+      <div style="padding:20px;margin-top:auto;">
+        <a href="../index.html" class="btn-o btn-sm" style="width:100%;justify-content:center;display:flex;margin-bottom:8px;">← View Site</a>
+        <button onclick="activateEditMode()" class="btn-p btn-sm" style="width:100%;justify-content:center;margin-bottom:8px;">🖊 Edit Mode</button>
+        <button onclick="doLogout()" style="width:100%;padding:9px 18px;border-radius:6px;background:transparent;border:1.5px solid rgba(255,80,80,0.3);color:rgba(255,100,100,0.7);font-family:var(--fd);font-weight:600;font-size:0.82rem;cursor:pointer;transition:all 0.28s;display:flex;align-items:center;justify-content:center;gap:6px;"
+          onmouseover="this.style.background='rgba(255,80,80,0.1)';this.style.borderColor='rgba(255,80,80,0.6)';this.style.color='#ff6464'"
+          onmouseout="this.style.background='transparent';this.style.borderColor='rgba(255,80,80,0.3)';this.style.color='rgba(255,100,100,0.7)'">
+          🚪 Log Out
+        </button>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="adm-main" role="main">
+
+    <!-- DASHBOARD -->
+    <div id="panel-dashboard" class="adm-panel active">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h1 style="font-size:1.6rem;margin-bottom:4px;">Dashboard</h1>
+          <p style="font-size:.875rem;color:var(--tm);margin:0;">Welcome back. Here's an overview of your Crevantos website.</p>
+        </div>
+        <button onclick="exportCMS()" class="btn-o btn-sm">Export CMS Data</button>
+      </div>
+      <div class="row g-3 mb-5">
+        <div class="col-md-3 col-6"><div class="stat-card"><div class="s-n">14</div><div style="font-size:.82rem;color:var(--tm);margin-top:4px;">Total Pages</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-card"><div class="s-n">6</div><div style="font-size:.82rem;color:var(--tm);margin-top:4px;">Blog Posts</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-card"><div class="s-n">8</div><div style="font-size:.82rem;color:var(--tm);margin-top:4px;">Services</div></div></div>
+        <div class="col-md-3 col-6"><div class="stat-card"><div class="s-n">✅</div><div style="font-size:.82rem;color:var(--tm);margin-top:4px;">SEO Health</div></div></div>
+      </div>
+      <h3 style="font-size:1.1rem;margin-bottom:16px;">Recent Blog Posts</h3>
+      <div id="dash-posts"></div>
+      <h3 style="font-size:1.1rem;margin:24px 0 16px;">Quick Actions</h3>
+      <div class="d-flex gap-3 flex-wrap">
+        <button onclick="showPanel('blog')" class="btn-p btn-sm"><span>+ New Post</span></button>
+        <button onclick="showPanel('pages')" class="btn-o btn-sm">Edit Pages</button>
+        <a href="../contact/index.html" class="btn-o btn-sm" target="_blank">Contact Page →</a>
+      </div>
+    </div>
+
+    <!-- PAGES -->
+    <div id="panel-pages" class="adm-panel">
+      <h1 style="font-size:1.6rem;margin-bottom:24px;">Pages</h1>
+      <div id="pages-list"></div>
+    </div>
+
+    <!-- BLOG -->
+    <div id="panel-blog" class="adm-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <h1 style="font-size:1.6rem;margin:0;">Blog Posts</h1>
+        <button onclick="showNewPostForm()" class="btn-p btn-sm"><span>+ New Post</span></button>
+      </div>
+      <div id="blog-list-admin"></div>
+    </div>
+
+    <!-- SERVICES -->
+    <div id="panel-services" class="adm-panel">
+      <h1 style="font-size:1.6rem;margin-bottom:24px;">Services</h1>
+      <div id="services-list-admin"></div>
+    </div>
+
+    <!-- SITE SETTINGS -->
+    <div id="panel-site" class="adm-panel">
+      <h1 style="font-size:1.6rem;margin-bottom:24px;">Site Settings</h1>
+      <div class="gc" style="padding:32px;max-width:600px;">
+        <div class="form-grp">
+          <label class="form-lbl">Site Name</label>
+          <input type="text" class="form-ctrl" id="site-name" value="Crevantos">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Tagline</label>
+          <input type="text" class="form-ctrl" id="site-tagline" value="Digital Growth Agency">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Email Address</label>
+          <input type="email" class="form-ctrl" id="site-email" value="hello@crevantos.com">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Phone Number</label>
+          <input type="text" class="form-ctrl" id="site-phone" value="+1 (800) 555-0192">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">WhatsApp Number (E.164)</label>
+          <input type="text" class="form-ctrl" id="site-wa" value="+18005550192">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Office Address</label>
+          <textarea class="form-ctrl" id="site-address" rows="2">421 Digital Avenue, Suite 800, San Francisco, CA 94105</textarea>
+        </div>
+        <button onclick="saveSiteSettings()" class="btn-p"><span>Save Settings</span></button>
+      </div>
+    </div>
+
+    <!-- SEO SETTINGS -->
+    <div id="panel-seo" class="adm-panel">
+      <h1 style="font-size:1.6rem;margin-bottom:24px;">SEO Settings</h1>
+      <div class="gc" style="padding:32px;max-width:700px;">
+        <div class="form-grp">
+          <label class="form-lbl">Default Meta Title Suffix</label>
+          <input type="text" class="form-ctrl" value="| Crevantos">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Default Meta Description</label>
+          <textarea class="form-ctrl" rows="2">Crevantos is a full-service digital marketing agency specializing in SEO, web development, AI automation, branding, and e-commerce solutions.</textarea>
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Google Analytics ID</label>
+          <input type="text" class="form-ctrl" placeholder="G-XXXXXXXXXX">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Google Search Console Verification</label>
+          <input type="text" class="form-ctrl" placeholder="Meta verification code">
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Open Graph Default Image URL</label>
+          <input type="text" class="form-ctrl" value="https://crevantos.com/images/og-default.jpg">
+        </div>
+        <button onclick="alert('SEO settings saved!')" class="btn-p"><span>Save SEO Settings</span></button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="edit-modal" class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="edit-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;">
+      <h3 id="modal-title" style="margin:0;font-size:1.2rem;">Edit Content</h3>
+      <button onclick="closeModal()" style="background:none;border:none;color:var(--tm);font-size:1.4rem;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+'use strict';
+
+// Load CMS data
+let cmsData = null;
+
+async function loadCMS() {
+  try {
+    const r = await fetch('../data/cms.json');
+    cmsData = await r.json();
+    renderDashboard();
+    renderBlogAdmin();
+    renderPagesAdmin();
+    renderServicesAdmin();
+  } catch(e) {
+    console.error('Could not load CMS data:', e);
+  }
+}
+
+function showPanel(name) {
+  document.querySelectorAll('.adm-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.adm-nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  const clicked = [...document.querySelectorAll('.adm-nav a')].find(a => a.getAttribute('onclick')?.includes("'"+name+"'"));
+  if(clicked) clicked.classList.add('active');
+}
+
+function renderDashboard() {
+  if(!cmsData) return;
+  const el = document.getElementById('dash-posts');
+  el.innerHTML = cmsData.blog.slice(0,4).map(p => `
+    <div class="cms-item" onclick="editPost('${p.slug}')">
+      <div class="ci-title">${p.title}</div>
+      <div class="ci-meta">${p.category} · ${p.date} · ${p.read_time}</div>
+    </div>`).join('');
+}
+
+function renderBlogAdmin() {
+  if(!cmsData) return;
+  const el = document.getElementById('blog-list-admin');
+  el.innerHTML = cmsData.blog.map(p => `
+    <div class="cms-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <div class="ci-title">${p.title}</div>
+        <div class="ci-meta">${p.category} · ${p.date}</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="../blog/${p.slug}/index.html" target="_blank" class="btn-o btn-sm">View →</a>
+        <button onclick="editPost('${p.slug}')" class="btn-p btn-sm"><span>Edit</span></button>
+      </div>
+    </div>`).join('');
+}
+
+function renderPagesAdmin() {
+  const pages = [
+    { name: 'Home', path: '/index.html', slug: 'home' },
+    { name: 'About', path: '/about/index.html', slug: 'about' },
+    { name: 'Services', path: '/services/index.html', slug: 'services' },
+    { name: 'Blog', path: '/blog/index.html', slug: 'blog' },
+    { name: 'Contact', path: '/contact/index.html', slug: 'contact' },
+  ];
+  const el = document.getElementById('pages-list');
+  el.innerHTML = pages.map(p => `
+    <div class="cms-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <div class="ci-title">${p.name}</div>
+        <div class="ci-meta">${p.path}</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="${p.path}" target="_blank" class="btn-o btn-sm">View →</a>
+        <a href="${p.path}?admin=1" class="btn-p btn-sm"><span>Edit on Page</span></a>
+      </div>
+    </div>`).join('');
+}
+
+function renderServicesAdmin() {
+  if(!cmsData) return;
+  const el = document.getElementById('services-list-admin');
+  el.innerHTML = cmsData.services.map(s => `
+    <div class="cms-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div>
+        <div class="ci-title">${s.icon} ${s.title}</div>
+        <div class="ci-meta">/services/${s.slug}/</div>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="../services/${s.slug}/index.html" target="_blank" class="btn-o btn-sm">View →</a>
+        <button onclick="editService('${s.slug}')" class="btn-p btn-sm"><span>Edit</span></button>
+      </div>
+    </div>`).join('');
+}
+
+function editPost(slug) {
+  const post = cmsData?.blog.find(p => p.slug === slug);
+  if(!post) return;
+  document.getElementById('modal-title').textContent = 'Edit: ' + post.title;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-grp">
+      <label class="form-lbl">Title</label>
+      <input type="text" class="form-ctrl" value="${post.title.replace(/"/g, '&quot;')}" id="edit-title">
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Category</label>
+      <input type="text" class="form-ctrl" value="${post.category}" id="edit-category">
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Meta Description</label>
+      <textarea class="form-ctrl" rows="3" id="edit-metadesc">${post.meta_description}</textarea>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Excerpt</label>
+      <textarea class="form-ctrl" rows="2" id="edit-excerpt">${post.excerpt}</textarea>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Content (HTML)</label>
+      <textarea class="form-ctrl" rows="12" id="edit-content" style="font-size:.8rem;font-family:monospace;">${post.content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea>
+    </div>
+    <div class="d-flex gap-3 mt-2">
+      <button onclick="savePost('${slug}')" class="btn-p"><span>Save Changes</span></button>
+      <button onclick="closeModal()" class="btn-o">Cancel</button>
+    </div>
+  `;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function editService(slug) {
+  const svc = cmsData?.services.find(s => s.slug === slug);
+  if(!svc) return;
+  document.getElementById('modal-title').textContent = 'Edit: ' + svc.title;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-grp">
+      <label class="form-lbl">Title</label>
+      <input type="text" class="form-ctrl" value="${svc.title}" id="edit-svc-title">
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Short Description</label>
+      <textarea class="form-ctrl" rows="3" id="edit-svc-short">${svc.short}</textarea>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Meta Description</label>
+      <textarea class="form-ctrl" rows="3" id="edit-svc-meta">${svc.meta_description}</textarea>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Introduction</label>
+      <textarea class="form-ctrl" rows="5" id="edit-svc-intro">${svc.intro}</textarea>
+    </div>
+    <div class="d-flex gap-3 mt-2">
+      <button onclick="alert('Changes saved locally! In production, this would POST to your API.')" class="btn-p"><span>Save Changes</span></button>
+      <button onclick="closeModal()" class="btn-o">Cancel</button>
+    </div>
+  `;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function savePost(slug) {
+  const title = document.getElementById('edit-title')?.value;
+  if(!title) return;
+  // In production, this would POST to your API/backend
+  // For demo: save to localStorage
+  const key = 'crv-post-' + slug;
+  const data = {
+    title,
+    category: document.getElementById('edit-category')?.value,
+    meta_description: document.getElementById('edit-metadesc')?.value,
+    excerpt: document.getElementById('edit-excerpt')?.value,
+    content: document.getElementById('edit-content')?.value,
+    lastModified: new Date().toISOString()
+  };
+  localStorage.setItem(key, JSON.stringify(data));
+  closeModal();
+  const btn = document.querySelector('#edit-modal .btn-p');
+  alert('✓ Post saved to local storage. In production, this would update your JSON/database.');
+}
+
+function closeModal() {
+  document.getElementById('edit-modal').classList.remove('open');
+}
+
+function showNewPostForm() {
+  document.getElementById('modal-title').textContent = 'Create New Post';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-grp">
+      <label class="form-lbl">Title <span style="color:var(--a);">*</span></label>
+      <input type="text" class="form-ctrl" id="new-title" placeholder="Your post title">
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Slug (URL) <span style="color:var(--a);">*</span></label>
+      <input type="text" class="form-ctrl" id="new-slug" placeholder="your-post-slug">
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Category</label>
+      <select class="form-ctrl" id="new-cat">
+        <option>SEO</option>
+        <option>Digital Marketing</option>
+        <option>AI & Automation</option>
+        <option>Web Design</option>
+        <option>E-commerce</option>
+      </select>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Meta Description</label>
+      <textarea class="form-ctrl" rows="3" id="new-meta" placeholder="SEO meta description (150-160 chars)"></textarea>
+    </div>
+    <div class="form-grp">
+      <label class="form-lbl">Content (HTML)</label>
+      <textarea class="form-ctrl" rows="10" id="new-content" placeholder="<p>Your content here...</p>"></textarea>
+    </div>
+    <div class="d-flex gap-3 mt-2">
+      <button onclick="createPost()" class="btn-p"><span>Create Post</span></button>
+      <button onclick="closeModal()" class="btn-o">Cancel</button>
+    </div>
+  `;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function createPost() {
+  const title = document.getElementById('new-title')?.value;
+  const slug = document.getElementById('new-slug')?.value;
+  if(!title || !slug) { alert('Title and slug are required.'); return; }
+  const post = {
+    slug, title,
+    category: document.getElementById('new-cat')?.value,
+    meta_description: document.getElementById('new-meta')?.value,
+    content: document.getElementById('new-content')?.value,
+    date: new Date().toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'}),
+    author: 'Crevantos Team',
+    read_time: '5 min read',
+    tags: [],
+    excerpt: '',
+    icon: '📝',
+    created: new Date().toISOString()
+  };
+  const existing = JSON.parse(localStorage.getItem('crv-new-posts') || '[]');
+  existing.push(post);
+  localStorage.setItem('crv-new-posts', JSON.stringify(existing));
+  closeModal();
+  alert(`✓ Post "${title}" created!\n\nIn production, this would create a new HTML page at /blog/${slug}/ and add the post to your CMS JSON.`);
+}
+
+function activateEditMode() {
+  localStorage.setItem('crv-admin', 'true');
+  window.open('/index.html', '_blank');
+}
+
+function saveSiteSettings() {
+  const settings = {
+    name: document.getElementById('site-name')?.value,
+    tagline: document.getElementById('site-tagline')?.value,
+    email: document.getElementById('site-email')?.value,
+    phone: document.getElementById('site-phone')?.value,
+    whatsapp: document.getElementById('site-wa')?.value,
+    address: document.getElementById('site-address')?.value,
+  };
+  localStorage.setItem('crv-site-settings', JSON.stringify(settings));
+  alert('✓ Site settings saved!');
+}
+
+function exportCMS() {
+  const data = { ...cmsData, exported: new Date().toISOString(), localEdits: {} };
+  Object.keys(localStorage).filter(k => k.startsWith('crv-')).forEach(k => {
+    data.localEdits[k] = localStorage.getItem(k);
+  });
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'crevantos-cms-export.json';
+  a.click();
+}
+
+// Close modal on backdrop click
+document.getElementById('edit-modal')?.addEventListener('click', function(e) {
+  if(e.target === this) closeModal();
+});
+
+// Close modal on escape
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+// Init theme
+const saved = localStorage.getItem('crv-theme') || 'dark';
+document.documentElement.setAttribute('data-theme', saved);
+
+// loadCMS() is now called after successful login (see login JS below)
+</script>
+</div><!-- end admin-panel -->
+
+<script>
+'use strict';
+
+// ── CHANGE YOUR PASSWORD HERE ──────────────────
+const ADMIN_PASSWORD = 'crevantos2025';
+// ──────────────────────────────────────────────
+
+const SESSION_KEY = 'crv_admin_auth';
+
+function checkAuth() {
+  const stored = sessionStorage.getItem(SESSION_KEY);
+  const loginScreen = document.getElementById('login-screen');
+  const adminPanel  = document.getElementById('admin-panel');
+  if (stored === btoa(ADMIN_PASSWORD)) {
+    // Already authenticated this session
+    loginScreen.style.display = 'none';
+    adminPanel.style.display  = 'block';
+  } else {
+    // Show login screen
+    loginScreen.style.display = 'flex';
+    adminPanel.style.display  = 'none';
+    // Focus password field
+    setTimeout(() => {
+      const pwdField = document.getElementById('admin-password');
+      if (pwdField) pwdField.focus();
+    }, 100);
+  }
+}
+
+function doLogin() {
+  const input  = document.getElementById('admin-password');
+  const errBox = document.getElementById('login-error');
+  const btn    = document.getElementById('login-btn');
+  const val    = input ? input.value : '';
+
+  if (val === ADMIN_PASSWORD) {
+    // Correct — store session and reveal panel
+    sessionStorage.setItem(SESSION_KEY, btoa(ADMIN_PASSWORD));
+    // Animate button success
+    btn.textContent = '✓ Access Granted';
+    btn.style.background = 'linear-gradient(135deg,#00e5a0,#06d6a0)';
+    setTimeout(() => {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-panel').style.display  = 'block';
+      // Load CMS data after panel is visible
+      if (typeof loadCMS === 'function') loadCMS();
+    }, 600);
+  } else {
+    // Wrong password
+    if (errBox) errBox.style.display = 'block';
+    input.style.borderColor = 'rgba(255,80,80,0.6)';
+    input.style.boxShadow   = '0 0 0 3px rgba(255,80,80,0.12)';
+    input.value = '';
+    // Shake animation
+    input.style.animation = 'shake 0.4s ease';
+    setTimeout(() => { input.style.animation = ''; }, 400);
+    input.focus();
+  }
+}
+
+function togglePwdView() {
+  const input  = document.getElementById('admin-password');
+  const toggle = document.getElementById('pwd-toggle');
+  if (!input) return;
+  if (input.type === 'password') {
+    input.type = 'text';
+    if (toggle) toggle.innerHTML = '&#128064;';
+  } else {
+    input.type = 'password';
+    if (toggle) toggle.innerHTML = '&#128065;';
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+
+// Add shake keyframes
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = '@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}';
+document.head.appendChild(shakeStyle);
+
+// Run auth check on load
+checkAuth();
+</script>
+<script src="../crevantos-cms/js/cms-bridge.js"></script>
+</body>
+</html>

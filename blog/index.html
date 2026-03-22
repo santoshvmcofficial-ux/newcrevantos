@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Marketing Blog — Insights, Tips & Strategies | Crevantos</title>
+  <meta name="description" content="Stay ahead with Crevantos's digital marketing blog. Expert insights on SEO, content marketing, web development, AI tools, and growth hacking strategies.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://crevantos.com/blog/">
+  <meta property="og:title" content="Digital Marketing Blog | Crevantos">
+  <meta property="og:description" content="Expert insights on SEO, digital marketing, web development, AI tools, and growth strategies.">
+  <meta property="og:url" content="https://crevantos.com/blog/">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
+</head>
+<body>
+
+<div id="nav-placeholder"></div>
+
+<!-- PAGE HERO -->
+<header class="ph" aria-label="Blog page header">
+  <div class="cw">
+    <p class="slbl">Our Blog</p>
+    <h1>Digital Marketing <span class="tg">Insights</span></h1>
+    <p>Expert strategies, actionable tactics, and industry insights to help you grow your business online. Updated weekly by the Crevantos team.</p>
+    <nav class="bc-nav" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a><span class="bc-sep">›</span><span>Blog</span>
+    </nav>
+  </div>
+</header>
+
+<!-- BLOG SEARCH + FILTER -->
+<section style="padding:48px 0 0;">
+  <div class="cw">
+    <div class="row align-items-center g-3 mb-5">
+      <div class="col-md-6">
+        <div class="srch">
+          <span class="si" aria-hidden="true">🔍</span>
+          <input type="search" id="blog-search" placeholder="Search articles..." aria-label="Search blog posts">
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex gap-2 flex-wrap align-items-center" role="group" aria-label="Filter by category">
+          <button class="cat-filter active" data-cat="all">All</button>
+          <button class="cat-filter" data-cat="seo">SEO</button>
+          <button class="cat-filter" data-cat="digital marketing">Marketing</button>
+          <button class="cat-filter" data-cat="ai & automation">AI & Automation</button>
+          <button class="cat-filter" data-cat="web design">Web Design</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEATURED POST -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8 blog-card-wrap" data-category="seo">
+        <article class="blog-card" style="display:flex;flex-direction:column;">
+          <div class="bc-img" style="height:280px;font-size:4rem;">
+            🔍
+            <span class="bc-cat">SEO</span>
+            <span style="position:absolute;top:12px;right:12px;background:rgba(245,158,11,.9);color:#fff;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:50px;text-transform:uppercase;letter-spacing:.08em;font-family:var(--fd);">Featured</span>
+          </div>
+          <div class="bc-body" style="flex:1;">
+            <div class="bc-meta">
+              <span>📅 December 18, 2024</span>
+              <span>⏱ 8 min read</span>
+              <span style="color:var(--a);">Crevantos Team</span>
+            </div>
+            <h2 style="font-size:1.6rem;margin-bottom:12px;line-height:1.25;">
+              <a href="../blog/seo-trends-2025/index.html">10 SEO Trends That Will Dominate in 2025</a>
+            </h2>
+            <p style="font-size:.95rem;">From AI-powered search to E-E-A-T signals, these are the SEO trends every marketer must understand to stay competitive in 2025 and beyond. We break down each trend with actionable strategies you can implement today.</p>
+            <div class="d-flex gap-2 flex-wrap mt-3 mb-3">
+              <span class="tag tag-b">SEO</span>
+              <span class="tag tag-p">Digital Marketing</span>
+              <span class="tag tag-g">2025 Trends</span>
+            </div>
+            <a href="../blog/seo-trends-2025/index.html" class="btn-p btn-sm"><span>Read Article →</span></a>
+          </div>
+        </article>
+      </div>
+      <div class="col-lg-4">
+        <div class="d-flex flex-column gap-3 h-100">
+          <div class="blog-card-wrap" data-category="ai & automation" style="flex:1;">
+            <article class="blog-card h-100">
+              <div class="bc-img" style="height:130px;font-size:2.2rem;">🤖<span class="bc-cat">AI & Automation</span></div>
+              <div class="bc-body">
+                <div class="bc-meta"><span>📅 Dec 10, 2024</span><span>⏱ 7 min</span></div>
+                <h4><a href="../blog/ai-automation-small-business/index.html">How Small Businesses Are Using AI to Compete With Giants</a></h4>
+              </div>
+            </article>
+          </div>
+          <div class="blog-card-wrap" data-category="digital marketing" style="flex:1;">
+            <article class="blog-card h-100">
+              <div class="bc-img" style="height:130px;font-size:2.2rem;">📈<span class="bc-cat" style="background:rgba(6,214,160,.9);">Digital Marketing</span></div>
+              <div class="bc-body">
+                <div class="bc-meta"><span>📅 Dec 3, 2024</span><span>⏱ 10 min</span></div>
+                <h4><a href="../blog/conversion-rate-optimization-guide/index.html">The Complete CRO Guide: Turn More Visitors Into Customers</a></h4>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL POSTS GRID -->
+    <div id="blog-list">
+      <div class="row g-4">
+
+        <div class="col-md-6 col-lg-4 blog-card-wrap" data-category="web design">
+          <article class="blog-card">
+            <div class="bc-img">🎨<span class="bc-cat" style="background:rgba(168,85,247,.9);">Web Design</span></div>
+            <div class="bc-body">
+              <div class="bc-meta"><span>📅 Nov 25, 2024</span><span>⏱ 6 min read</span></div>
+              <h4><a href="../blog/web-design-trends-2025/index.html">2025 Web Design Trends: What's In, What's Out</a></h4>
+              <p>From bold typography to immersive 3D elements, discover the web design trends defining digital experiences in 2025.</p>
+              <div class="d-flex gap-2 flex-wrap mt-2">
+                <span class="tag tag-p">Web Design</span>
+                <span class="tag tag-b">UI/UX</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4 blog-card-wrap" data-category="seo">
+          <article class="blog-card">
+            <div class="bc-img">📍<span class="bc-cat">SEO</span></div>
+            <div class="bc-body">
+              <div class="bc-meta"><span>📅 Nov 15, 2024</span><span>⏱ 9 min read</span></div>
+              <h4><a href="../blog/local-seo-guide-2024/index.html">Local SEO Mastery: The Complete Guide for 2025</a></h4>
+              <p>Local search is the highest-intent traffic source for brick-and-mortar businesses. Here's everything you need to dominate local results.</p>
+              <div class="d-flex gap-2 flex-wrap mt-2">
+                <span class="tag tag-b">Local SEO</span>
+                <span class="tag tag-g">Google Business</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4 blog-card-wrap" data-category="digital marketing">
+          <article class="blog-card">
+            <div class="bc-img">📧<span class="bc-cat" style="background:rgba(6,214,160,.9);">Digital Marketing</span></div>
+            <div class="bc-body">
+              <div class="bc-meta"><span>📅 Nov 5, 2024</span><span>⏱ 8 min read</span></div>
+              <h4><a href="../blog/email-marketing-strategy-2025/index.html">Email Marketing Strategy That Actually Works in 2025</a></h4>
+              <p>Email remains the highest-ROI digital marketing channel. Here's a modern strategy that cuts through inbox noise.</p>
+              <div class="d-flex gap-2 flex-wrap mt-2">
+                <span class="tag tag-g">Email</span>
+                <span class="tag tag-b">Automation</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4 blog-card-wrap" data-category="digital marketing">
+          <article class="blog-card">
+            <div class="bc-img">💰<span class="bc-cat" style="background:rgba(6,214,160,.9);">Digital Marketing</span></div>
+            <div class="bc-body">
+              <div class="bc-meta"><span>📅 Oct 28, 2024</span><span>⏱ 7 min read</span></div>
+              <h4><a href="../blog/index.html">Google Ads vs. Meta Ads: Where Should You Spend?</a></h4>
+              <p>The eternal question for digital advertisers. We break down the differences, ideal use cases, and how to allocate your budget across both platforms.</p>
+              <div class="d-flex gap-2 flex-wrap mt-2">
+                <span class="tag tag-g">PPC</span>
+                <span class="tag tag-b">Paid Ads</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4 blog-card-wrap" data-category="ai & automation">
+          <article class="blog-card">
+            <div class="bc-img">⚡<span class="bc-cat">AI & Automation</span></div>
+            <div class="bc-body">
+              <div class="bc-meta"><span>📅 Oct 18, 2024</span><span>⏱ 6 min read</span></div>
+              <h4><a href="../blog/index.html">10 Zapier Workflows Every Business Should Automate Today</a></h4>
+              <p>Stop wasting hours on manual tasks. These 10 Zapier automations can save the average business 20+ hours per week starting this week.</p>
+              <div class="d-flex gap-2 flex-wrap mt-2">
+                <span class="tag tag-p">Automation</span>
+                <span class="tag tag-b">Productivity</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4 blog-card-wrap" data-category="seo">
+          <article class="blog-card">
+            <div class="bc-img">📝<span class="bc-cat">SEO</span></div>
+            <div class="bc-body">
+              <div class="bc-meta"><span>📅 Oct 8, 2024</span><span>⏱ 11 min read</span></div>
+              <h4><a href="../blog/index.html">How to Write Content That Ranks AND Converts</a></h4>
+              <p>Most content either ranks well or converts well. This guide shows you how to optimize for both — the key to SEO-driven revenue growth.</p>
+              <div class="d-flex gap-2 flex-wrap mt-2">
+                <span class="tag tag-b">Content</span>
+                <span class="tag tag-p">SEO Writing</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+      </div>
+
+      <!-- No Results -->
+      <div id="no-results" style="display:none;text-align:center;padding:60px 20px;">
+        <div style="font-size:3rem;margin-bottom:16px;">🔍</div>
+        <h3>No articles found</h3>
+        <p>Try a different search term or category filter.</p>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-5 pt-4" style="border-top:1px solid var(--bdr);">
+        <p style="font-size:.875rem;color:var(--tm);margin:0;">Showing 6 of 12 articles</p>
+        <nav class="pag" aria-label="Blog pagination">
+          <button class="pag-btn active" aria-current="page" aria-label="Page 1">1</button>
+          <button class="pag-btn" aria-label="Page 2">2</button>
+          <button class="pag-btn" aria-label="Next page">→</button>
+        </nav>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER CTA -->
+<section>
+  <div class="cw">
+    <div class="ctab rev-s">
+      <h2>Never Miss an <span class="tg">Insight</span></h2>
+      <p class="ctap">Join 8,000+ marketers and business owners who get our weekly digest of actionable digital marketing insights.</p>
+      <form class="nl-form" onsubmit="return false;">
+        <input type="email" placeholder="Your email address" aria-label="Subscribe to newsletter" required>
+        <button type="submit" class="btn-p"><span>Subscribe Free →</span></button>
+      </form>
+      <p style="font-size:.78rem;color:var(--tm);margin-top:12px;position:relative;">No spam, ever. Unsubscribe anytime.</p>
+    </div>
+  </div>
+</section>
+
+<div id="footer-placeholder"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../js/components.js"></script>
+<script src="../js/main.js"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "name": "Crevantos Digital Marketing Blog",
+  "description": "Expert insights on SEO, digital marketing, web development, AI tools, and growth strategies.",
+  "url": "https://crevantos.com/blog/",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Crevantos",
+    "url": "https://crevantos.com"
+  }
+}
+</script>
+<script src="../crevantos-cms/js/cms-bridge.js"></script>
+</body>
+</html>
